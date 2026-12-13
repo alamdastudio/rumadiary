@@ -37,15 +37,17 @@ export interface AppOutletContext {
 }
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Ringkasan', mobileLabel: 'Beranda', icon: LayoutDashboard, end: true, inMobileBar: true },
-  { to: '/projects', label: 'Proyek', mobileLabel: 'Proyek', icon: FolderKanban, end: false, inMobileBar: true },
-  { to: '/invoices', label: 'Invoice', mobileLabel: 'Invoice', icon: Receipt, end: false, inMobileBar: true },
-  { to: '/finance', label: 'Keuangan', mobileLabel: 'Keuangan', icon: Wallet, end: false, inMobileBar: true },
-  { to: '/clients', label: 'Klien', mobileLabel: 'Klien', icon: Users, end: false, inMobileBar: true },
-  { to: '/settings', label: 'Pengaturan', mobileLabel: 'Setelan', icon: Settings, end: false, inMobileBar: false },
+  { to: '/', label: 'Ringkasan', mobileLabel: 'Beranda', icon: LayoutDashboard, end: true },
+  { to: '/projects', label: 'Proyek', mobileLabel: 'Proyek', icon: FolderKanban, end: false },
+  { to: '/invoices', label: 'Invoice', mobileLabel: 'Invoice', icon: Receipt, end: false },
+  { to: '/finance', label: 'Keuangan', mobileLabel: 'Keuangan', icon: Wallet, end: false },
+  { to: '/clients', label: 'Klien', mobileLabel: 'Klien', icon: Users, end: false },
+  { to: '/settings', label: 'Pengaturan', mobileLabel: 'Setelan', icon: Settings, end: false },
 ];
 
-const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => item.inMobileBar);
+// Balanced 2-left + center "+" + 2-right mobile dock (5 total slots, true geometric center!)
+const MOBILE_LEFT_NAV = [NAV_ITEMS[0], NAV_ITEMS[1]];
+const MOBILE_RIGHT_NAV = [NAV_ITEMS[2], NAV_ITEMS[3]];
 
 const THEME_OPTIONS: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Terang', icon: Sun },
@@ -337,53 +339,42 @@ export function AppShell() {
           collapsed ? 'lg:pl-[76px]' : 'lg:pl-[252px]'
         }`}
       >
-        {/* Redesigned Spacious Mobile Apple Header Bar (Full readable brand title, zero clipping!) */}
+        {/* Pure Mobile Brand Banner Header (No crowded action buttons at top) */}
         <header className="no-print lg:hidden sticky top-0 z-30 apple-chrome-glass border-b pt-[env(safe-area-inset-top,0px)]">
-          <div className="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+          <div className="px-4 py-2.5 flex items-center justify-between gap-3">
             <NavLink
               to="/"
-              className="flex items-center gap-2.5 min-w-0 flex-1 rounded-[10px]"
+              className="flex items-center gap-3 min-w-0 flex-1 rounded-[10px]"
             >
               <BrandLogo
-                size={36}
+                size={38}
                 accentColor={settings.accentColor}
                 title={settings.studio.namaStudio}
-                className="h-9 w-9 rounded-[10px] shadow-sm shrink-0"
+                className="h-[38px] w-[38px] rounded-[11px] shadow-sm shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <div className="text-[15px] font-bold tracking-tight text-[var(--label-primary)] leading-tight truncate">
+                <div className="text-[16px] font-bold tracking-[-0.02em] text-[var(--label-primary)] leading-tight truncate">
                   {settings.studio.namaStudio}
                 </div>
-                <div className="mt-0.5 flex items-center gap-1.5">
-                  <StudioClock variant="mobile-inline" />
+                <div className="mt-0.5 text-[11px] font-medium text-[var(--label-secondary)] leading-tight truncate">
+                  {settings.studio.tagline}
                 </div>
               </div>
             </NavLink>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={openNewProject}
-                aria-label="Tambah Proyek Baru"
-                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-[11px] liquid-btn-primary text-xs font-semibold"
-              >
-                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.3} />
-                <span>Proyek</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Buka menu utilitas dan pengaturan studio"
-                title="Menu Studio"
-                className="h-[42px] w-[42px] rounded-[11px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
-              >
-                <Menu className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Buka menu klien, pengaturan, dan utilitas studio"
+              title="Menu Studio"
+              className="h-11 w-11 rounded-[11px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)] shrink-0"
+            >
+              <Menu className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
+            </button>
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
           <Outlet
             context={
               {
@@ -403,13 +394,55 @@ export function AppShell() {
         </footer>
       </div>
 
-      {/* Mobile iOS Docked Tab Bar (Comfortable spacing on 360px+ screens, safe-area compliant) */}
+      {/* Mobile iOS Docked Tab Bar with Elevated Center "+ Proyek" Action Button */}
       <nav
         aria-label="Navigasi bawah mobile"
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 apple-chrome-glass border-t pb-safe shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)]"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 apple-chrome-glass border-t pb-safe shadow-[0_-8px_28px_-14px_rgba(15,23,42,0.22)]"
       >
-        <div className="max-w-lg mx-auto px-1.5 py-1.5 grid grid-cols-5 gap-1">
-          {MOBILE_NAV_ITEMS.map((item) => {
+        <div className="max-w-lg mx-auto px-2 pt-1.5 pb-1.5 grid grid-cols-5 items-end gap-1">
+          {MOBILE_LEFT_NAV.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.end
+              ? location.pathname === item.to
+              : location.pathname.startsWith(item.to);
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={`relative flex flex-col items-center justify-center gap-1 min-h-[50px] px-1 rounded-[12px] text-[11px] font-medium transition-colors ${
+                  isActive
+                    ? 'bg-accent-soft text-accent font-semibold'
+                    : 'text-[var(--label-secondary)]'
+                }`}
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="w-[19px] h-[19px]"
+                  strokeWidth={isActive ? 2.15 : 1.75}
+                />
+                <span className="leading-none tracking-[-0.01em]">{item.mobileLabel}</span>
+              </NavLink>
+            );
+          })}
+
+          {/* Elevated Dead-Center Primary CTA: Tambah Proyek */}
+          <div className="flex flex-col items-center justify-end -mt-6">
+            <button
+              type="button"
+              onClick={openNewProject}
+              aria-label="Tambah Proyek Baru"
+              title="Tambah Proyek"
+              className="h-[54px] w-[54px] rounded-[18px] liquid-btn-primary flex items-center justify-center ring-[3px] ring-[var(--bg-grouped)] shadow-[0_10px_24px_-6px_rgba(var(--accent-rgb),0.55)] active:scale-95 transition-transform"
+            >
+              <Plus className="w-6 h-6 text-white" aria-hidden="true" strokeWidth={2.4} />
+            </button>
+            <span className="mt-1 text-[10px] font-semibold text-accent leading-none tracking-[-0.01em]">
+              Tambah
+            </span>
+          </div>
+
+          {MOBILE_RIGHT_NAV.map((item) => {
             const Icon = item.icon;
             const isActive = item.end
               ? location.pathname === item.to
@@ -493,8 +526,25 @@ export function AppShell() {
             </div>
           </div>
 
-          {/* Quick Actions */}
+          {/* Quick Actions (Clients & Settings 1 tap away) */}
           <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate('/clients');
+              }}
+              className="w-full min-h-[46px] px-4 rounded-[12px] liquid-btn-glass flex items-center justify-between text-[13px] font-semibold text-[var(--label-primary)]"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Users className="w-4 h-4 text-accent" aria-hidden="true" strokeWidth={1.9} />
+                <span>Daftar Klien & Vendor</span>
+              </span>
+              <span className="tabular-nums text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--surface-well)] text-[var(--label-secondary)]">
+                {clients.length}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => {

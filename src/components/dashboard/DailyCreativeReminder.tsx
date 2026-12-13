@@ -53,13 +53,17 @@ function saveTodayTasks(todayISO: string, tasks: PersonalDailyTask[]) {
   }
 }
 
+interface DailyMotivationPulseProps {
+  variant?: 'default' | 'hero-mobile';
+}
+
 /**
- * Compact horizontal Daily Creative & Solutif Motivation Pulse Banner.
- * Designed to anchor cleanly below the top Financial cards so left & right
- * hero columns align flush with zero wasted space.
+ * Editorial Daily Creative & Solutif Motivation Pulse.
+ * Clean solid surface with no decorative color stripes (R-01, R-31).
  */
-export function DailyMotivationPulse() {
+export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPulseProps) {
   const [offset, setOffset] = useState(0);
+  const [showTip, setShowTip] = useState(variant !== 'hero-mobile');
   const baseIndex = useMemo(() => getDailyMotivationIndex(), []);
   const current =
     DAILY_CREATIVE_MOTIVATIONS[
@@ -67,52 +71,94 @@ export function DailyMotivationPulse() {
     ];
   const phase = useMemo(() => getTimeOfDayCreativePrompt(), []);
 
-  return (
-    <div className="liquid-glass rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-      {/* Subtle theme-colored architectural left accent bar */}
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[var(--accent-ring)]"
-      />
-
-      <div className="pl-2.5 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold">
-              <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
-              <span>{current.tag}</span>
-            </span>
-            <span className="text-xs font-medium text-[var(--label-tertiary)] truncate">
-              {phase.phaseLabel}
-            </span>
+  if (variant === 'hero-mobile') {
+    return (
+      <div className="liquid-glass rounded-[18px] p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent min-w-0">
+            <Lightbulb className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
+            <span className="truncate">{current.tag}</span>
           </div>
 
           <button
             type="button"
             onClick={() => setOffset((n) => n + 1)}
-            aria-label="Ganti motivasi kreatif harian"
+            aria-label="Ganti kutipan kreatif harian"
             className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
-            <span>Inspirasi Lain</span>
+            <span>Lainnya</span>
           </button>
         </div>
 
-        <p className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug">
+        <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--label-primary)] leading-snug">
           "{current.quote}"
         </p>
 
-        <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-well)] px-3 py-2 text-xs text-[var(--label-secondary)] leading-relaxed">
-          <Compass
-            className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"
-            aria-hidden="true"
-            strokeWidth={2}
-          />
-          <span>
-            <strong className="text-[var(--label-primary)]">Langkah solutif:</strong>{' '}
-            {current.actionTip}
+        {showTip ? (
+          <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-well)] px-3 py-2 text-xs text-[var(--label-secondary)] leading-relaxed">
+            <Compass
+              className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"
+              aria-hidden="true"
+              strokeWidth={2}
+            />
+            <span>
+              <strong className="text-[var(--label-primary)]">Langkah solutif:</strong>{' '}
+              {current.actionTip}
+            </span>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowTip(true)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--label-secondary)] hover:text-accent transition-colors"
+          >
+            <Compass className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" strokeWidth={2} />
+            <span>Lihat langkah solutif hari ini</span>
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="liquid-glass rounded-2xl p-4 sm:p-5 space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold">
+            <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
+            <span>{current.tag}</span>
+          </span>
+          <span className="text-xs font-medium text-[var(--label-tertiary)] truncate">
+            {phase.phaseLabel}
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setOffset((n) => n + 1)}
+          aria-label="Ganti motivasi kreatif harian"
+          className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
+        >
+          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
+          <span>Inspirasi Lain</span>
+        </button>
+      </div>
+
+      <p className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug">
+        "{current.quote}"
+      </p>
+
+      <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-well)] px-3 py-2 text-xs text-[var(--label-secondary)] leading-relaxed">
+        <Compass
+          className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"
+          aria-hidden="true"
+          strokeWidth={2}
+        />
+        <span>
+          <strong className="text-[var(--label-primary)]">Langkah solutif:</strong>{' '}
+          {current.actionTip}
+        </span>
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import {
   Plus,
   Receipt,
   Repeat,
+  Users,
   Wallet,
 } from 'lucide-react';
 import type { AppOutletContext } from '../components/layout/AppShell';
@@ -54,7 +55,7 @@ function getGreeting(): string {
 }
 
 export function DashboardPage() {
-  const { projects, invoices, settings, getClientById } = useApp();
+  const { projects, clients, invoices, settings, getClientById } = useApp();
   const { openNewProject } = useOutletContext<AppOutletContext>();
   const navigate = useNavigate();
 
@@ -136,129 +137,85 @@ export function DashboardPage() {
   }, [projects, invoices]);
 
   return (
-    <div className="space-y-7">
-      {/* Asymmetric Apple Studio Command Header + Interactive 3D Spatial Stage */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        {/* Left (7 cols): Command Typography, Actions, Weighted 3D Cards, & Daily Creative Motivation */}
-        <div className="xl:col-span-7 flex flex-col justify-between gap-4">
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-xs font-medium text-[var(--label-secondary)] capitalize">
+    <div className="space-y-6 sm:space-y-7">
+      {/* Mobile-First Opening Flow: Greeting + Quote -> Interactive 3D Stage -> Financial Cards
+          Desktop XL Asymmetric Split: Left Command + Finance + Quote (7 cols) | Right 3D Stage (5 cols) */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
+        {/* BLOCK 1: Mobile = Sapaan + Quotes (tanpa "Ringkasan Studio") | Desktop = Sapaan + Ringkasan Studio + Aksi */}
+        <div className="order-1 xl:col-span-7 space-y-3.5 sm:space-y-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
+              <p className="text-xs font-medium text-[var(--label-secondary)] capitalize">
+                <span className="lg:hidden">{formatLongDateID()}</span>
+                <span className="hidden lg:inline">
                   {getGreeting()} · {formatLongDateID()}
-                </p>
-                <StudioClock variant="inline" />
-              </div>
-              <h1 className="text-[26px] sm:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
-                Ringkasan Studio
-              </h1>
-              <p className="text-[14px] sm:text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
-                {stats.totalCount === 0 ? (
-                  <>
-                    Workspace <strong>{settings.studio.namaStudio}</strong> ({settings.studio.tagline}) siap digunakan. Tambahkan proyek pertama untuk mulai melacak progres dan invoice otomatis.
-                  </>
-                ) : (
-                  <>
-                    Ada <strong className="text-[var(--label-primary)] tabular-nums">{stats.activeCount} proyek aktif</strong>
-                    {stats.unpaidInvoicesCount > 0 ? (
-                      <>
-                        {' '}dan <strong className="text-[var(--label-primary)] tabular-nums">{stats.unpaidInvoicesCount} invoice klien</strong> yang menunggu pembayaran.
-                      </>
-                    ) : (
-                      <>
-                        {' '}dengan seluruh tagihan proyek selesai dalam status bersih.
-                      </>
-                    )}
-                  </>
-                )}
+                </span>
               </p>
+              <StudioClock variant="inline" />
             </div>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={openNewProject}
-                className="col-span-2 sm:col-span-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
-              >
-                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.2} />
-                <span>Tambah Proyek</span>
-              </button>
-              <Link
-                to="/invoices"
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
-              >
-                <Receipt className="w-4 h-4 text-[var(--label-secondary)] shrink-0" aria-hidden="true" strokeWidth={1.85} />
-                <span>Invoice ({stats.unpaidInvoicesCount})</span>
-              </Link>
-              <Link
-                to="/finance"
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
-              >
-                <Wallet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.85} />
-                <span>Keuangan</span>
-              </Link>
-            </div>
+            <h1 className="text-[26px] sm:text-[34px] lg:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
+              <span className="lg:hidden">{getGreeting()}</span>
+              <span className="hidden lg:inline">Ringkasan Studio</span>
+            </h1>
 
-            {/* Weighted Financial Focus (Physical 3D Spatial Cards) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <SpatialCard3D accentSheen maxTilt={8} className="rounded-2xl p-5 flex flex-col justify-between">
-                <div className="spatial-pop-1 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[var(--label-secondary)]">
-                    Total Belum Dibayar
-                  </span>
-                  <span className="text-xs font-semibold tabular-nums text-[#B45309] dark:text-[#FBBF24]">
-                    {stats.unpaidInvoicesCount} invoice
-                  </span>
-                </div>
-                <div className="spatial-pop-2 mt-3 text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-[var(--label-primary)] tabular-nums leading-none">
-                  {formatIDR(stats.totalReceivables)}
-                </div>
-                <p className="spatial-pop-1 mt-2 text-xs text-[var(--label-tertiary)] tabular-nums">
-                  {stats.upcomingBills.length > 0
-                    ? `${stats.upcomingBills.length} jadwal tagihan berjalan`
-                    : 'Otomatis masuk invoice saat proyek selesai'}
-                </p>
-              </SpatialCard3D>
-
-              <SpatialCard3D accentSheen maxTilt={8} className="rounded-2xl p-5 flex flex-col justify-between">
-                <div className="spatial-pop-1 flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[var(--label-secondary)]">
-                    Omzet Terbayar Bulan Ini
-                  </span>
-                  <span className="text-xs font-semibold tabular-nums text-accent">
-                    {stats.collectionPct}% lunas
-                  </span>
-                </div>
-                <div className="spatial-pop-2 mt-3 text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-accent tabular-nums leading-none">
-                  {formatIDR(stats.monthlyPaid)}
-                </div>
-                <div className="spatial-pop-1 mt-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[var(--label-tertiary)] tabular-nums truncate">
-                    {stats.urgentCount > 0 ? (
-                      <span className="text-[#B45309] dark:text-[#FBBF24] font-medium">
-                        {stats.urgentCount} proyek tenggat H-2 atau lewat
-                      </span>
-                    ) : (
-                      'Rekap harian s.d. tahunan'
-                    )}
-                  </span>
-                  <Link
-                    to="/finance"
-                    className="font-semibold text-accent hover:underline shrink-0"
-                  >
-                    Detail
-                  </Link>
-                </div>
-              </SpatialCard3D>
-            </div>
+            {/* Desktop-only live status summary */}
+            <p className="hidden lg:block text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
+              {stats.totalCount === 0 ? (
+                <>
+                  Workspace <strong>{settings.studio.namaStudio}</strong> ({settings.studio.tagline}) siap digunakan. Tambahkan proyek pertama untuk mulai melacak progres dan invoice otomatis.
+                </>
+              ) : (
+                <>
+                  Ada <strong className="text-[var(--label-primary)] tabular-nums">{stats.activeCount} proyek aktif</strong>
+                  {stats.unpaidInvoicesCount > 0 ? (
+                    <>
+                      {' '}dan <strong className="text-[var(--label-primary)] tabular-nums">{stats.unpaidInvoicesCount} invoice klien</strong> yang menunggu pembayaran.
+                    </>
+                  ) : (
+                    <>
+                      {' '}dengan seluruh tagihan proyek selesai dalam status bersih.
+                    </>
+                  )}
+                </>
+              )}
+            </p>
           </div>
 
-          {/* Daily Creative & Solutif Motivation Pulse (eliminates idle hero void) */}
-          <DailyMotivationPulse />
+          {/* Mobile-only Editorial Quote immediately below Greeting */}
+          <div className="lg:hidden">
+            <DailyMotivationPulse variant="hero-mobile" />
+          </div>
+
+          {/* Desktop-only Primary Command Actions (mobile uses centered bottom "+" dock!) */}
+          <div className="hidden lg:flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={openNewProject}
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
+            >
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.2} />
+              <span>Tambah Proyek</span>
+            </button>
+            <Link
+              to="/invoices"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+            >
+              <Receipt className="w-4 h-4 text-[var(--label-secondary)] shrink-0" aria-hidden="true" strokeWidth={1.85} />
+              <span>Invoice ({stats.unpaidInvoicesCount})</span>
+            </Link>
+            <Link
+              to="/finance"
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+            >
+              <Wallet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.85} />
+              <span>Database Keuangan</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Right (5 cols): Interactive Apple Spatial 3D Showcase */}
-        <div className="xl:col-span-5">
+        {/* BLOCK 2: SINGLE Interactive 3D Spatial Showcase -> Right beneath Quotes on Mobile! */}
+        <div className="order-2 xl:col-span-5 xl:col-start-8 xl:row-start-1 xl:row-span-2">
           <SpatialStage3D
             studioName={settings.studio.namaStudio}
             tagline={settings.studio.tagline}
@@ -269,6 +226,91 @@ export function DashboardPage() {
             unpaidInvoicesCount={stats.unpaidInvoicesCount}
             accentColor={settings.accentColor}
           />
+        </div>
+
+        {/* BLOCK 3: Weighted Financial Cards + Mobile Quick Links + Desktop Motivation Pulse */}
+        <div className="order-3 xl:col-span-7 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <SpatialCard3D accentSheen maxTilt={8} className="rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+              <div className="spatial-pop-1 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--label-secondary)]">
+                  Total Belum Dibayar
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-[#B45309] dark:text-[#FBBF24]">
+                  {stats.unpaidInvoicesCount} invoice
+                </span>
+              </div>
+              <div className="spatial-pop-2 mt-3 text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-[var(--label-primary)] tabular-nums leading-none">
+                {formatIDR(stats.totalReceivables)}
+              </div>
+              <p className="spatial-pop-1 mt-2 text-xs text-[var(--label-tertiary)] tabular-nums">
+                {stats.upcomingBills.length > 0
+                  ? `${stats.upcomingBills.length} jadwal tagihan berjalan`
+                  : 'Otomatis masuk invoice saat proyek selesai'}
+              </p>
+            </SpatialCard3D>
+
+            <SpatialCard3D accentSheen maxTilt={8} className="rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+              <div className="spatial-pop-1 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--label-secondary)]">
+                  Omzet Terbayar Bulan Ini
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-accent">
+                  {stats.collectionPct}% lunas
+                </span>
+              </div>
+              <div className="spatial-pop-2 mt-3 text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-accent tabular-nums leading-none">
+                {formatIDR(stats.monthlyPaid)}
+              </div>
+              <div className="spatial-pop-1 mt-2 flex items-center justify-between gap-2 text-xs">
+                <span className="text-[var(--label-tertiary)] tabular-nums truncate">
+                  {stats.urgentCount > 0 ? (
+                    <span className="text-[#B45309] dark:text-[#FBBF24] font-medium">
+                      {stats.urgentCount} proyek tenggat H-2 atau lewat
+                    </span>
+                  ) : (
+                    'Rekap harian s.d. tahunan'
+                  )}
+                </span>
+                <Link
+                  to="/finance"
+                  className="font-semibold text-accent hover:underline shrink-0"
+                >
+                  Detail
+                </Link>
+              </div>
+            </SpatialCard3D>
+          </div>
+
+          {/* Mobile Quick Access Row (keeps Klien, Invoice, & Keuangan 1 tap away from Beranda) */}
+          <div className="grid grid-cols-3 gap-2 lg:hidden">
+            <Link
+              to="/clients"
+              className="min-h-[54px] px-2 py-2.5 rounded-[14px] liquid-btn-glass flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[var(--label-primary)]"
+            >
+              <Users className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
+              <span className="tabular-nums leading-tight">Klien ({clients.length})</span>
+            </Link>
+            <Link
+              to="/invoices"
+              className="min-h-[54px] px-2 py-2.5 rounded-[14px] liquid-btn-glass flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[var(--label-primary)]"
+            >
+              <Receipt className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
+              <span className="tabular-nums leading-tight">Invoice ({stats.unpaidInvoicesCount})</span>
+            </Link>
+            <Link
+              to="/finance"
+              className="min-h-[54px] px-2 py-2.5 rounded-[14px] liquid-btn-glass flex flex-col items-center justify-center gap-1 text-xs font-semibold text-[var(--label-primary)]"
+            >
+              <Wallet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
+              <span className="leading-tight">Keuangan</span>
+            </Link>
+          </div>
+
+          {/* Desktop Daily Creative & Solutif Motivation Pulse */}
+          <div className="hidden lg:block">
+            <DailyMotivationPulse />
+          </div>
         </div>
       </section>
 

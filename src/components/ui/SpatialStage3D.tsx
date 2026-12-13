@@ -120,7 +120,7 @@ export function SpatialStage3D({
         <div className="spatial-layer-2 relative my-2.5 rounded-[18px] bg-[#090C11]/70 border border-white/10 overflow-hidden">
           <Studio3DCanvas
             variant="studio"
-            heightClass="h-[245px] sm:h-[268px]"
+            heightClass="h-[222px] sm:h-[268px]"
             metricPct={productionPct}
             accentColor={accentColor}
             flatMode={!spatialEnabled}
