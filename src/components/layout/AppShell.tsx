@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
+  Cloud,
   FolderKanban,
   LayoutDashboard,
   LogOut,
@@ -29,6 +31,7 @@ import { LiquidBackdrop } from '../ui/LiquidBackdrop';
 import { SheetModal } from '../ui/SheetModal';
 import { StudioClock } from '../ui/StudioClock';
 import { ToastContainer } from '../ui/Toast';
+import { LiquidOrbNavBar, type LiquidNavSlot } from './LiquidOrbNavBar';
 
 export interface AppOutletContext {
   openNewProject: () => void;
@@ -45,10 +48,6 @@ const NAV_ITEMS = [
   { to: '/settings', label: 'Pengaturan', mobileLabel: 'Setelan', icon: Settings, end: false },
 ];
 
-// Balanced 2-left + center "+" + 2-right mobile dock (5 total slots, true geometric center!)
-const MOBILE_LEFT_NAV = [NAV_ITEMS[0], NAV_ITEMS[1]];
-const MOBILE_RIGHT_NAV = [NAV_ITEMS[2], NAV_ITEMS[3]];
-
 const THEME_OPTIONS: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Terang', icon: Sun },
   { value: 'dark', label: 'Gelap', icon: Moon },
@@ -56,10 +55,19 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
 ];
 
 export function AppShell() {
-  const { settings, projects, clients, invoices, setTheme } = useApp();
+  const {
+    settings,
+    projects,
+    clients,
+    invoices,
+    setTheme,
+    cloudSyncStatus,
+    syncWithCloudNow,
+  } = useApp();
   const { isInstalled } = usePwaInstall();
   const location = useLocation();
   const navigate = useNavigate();
+  const prefersReducedMotion = useReducedMotion();
 
   const [collapsed, setCollapsed] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -109,6 +117,58 @@ export function AppShell() {
       : settings.theme === 'light'
         ? Sun
         : Monitor;
+
+  const mobileNavSlots = useMemo<LiquidNavSlot[]>(
+    () => [
+      {
+        id: 'home',
+        label: 'Beranda',
+        icon: LayoutDashboard,
+        to: '/',
+        ariaLabel: 'Beranda Studio',
+      },
+      {
+        id: 'projects',
+        label: 'Proyek',
+        icon: FolderKanban,
+        to: '/projects',
+        ariaLabel: 'Daftar Proyek',
+      },
+      {
+        id: 'add-project',
+        label: 'Tambah',
+        icon: Plus,
+        onAction: openNewProject,
+        isPrimaryAction: true,
+        ariaLabel: 'Tambah Proyek Baru',
+      },
+      {
+        id: 'invoices',
+        label: 'Invoice',
+        icon: Receipt,
+        to: '/invoices',
+        showDot: unpaidInvoicesCount > 0,
+        ariaLabel: 'Invoice & Tagihan',
+      },
+      {
+        id: 'finance',
+        label: 'Keuangan',
+        icon: Wallet,
+        to: '/finance',
+        ariaLabel: 'Database Keuangan',
+      },
+    ],
+    [unpaidInvoicesCount]
+  );
+
+  const mobileActiveIndex = useMemo(() => {
+    if (formOpen) return 2; // Orb hops cleanly into center "+" cradle when adding a project!
+    if (location.pathname === '/') return 0;
+    if (location.pathname.startsWith('/projects')) return 1;
+    if (location.pathname.startsWith('/invoices')) return 3;
+    if (location.pathname.startsWith('/finance')) return 4;
+    return 2; // On /clients or /settings, center "+" orb shines cleanly
+  }, [location.pathname, formOpen]);
 
   return (
     <div className="relative min-h-screen text-[var(--label-primary)] flex transition-colors">
@@ -211,38 +271,78 @@ export function AppShell() {
                 title={collapsed ? item.label : undefined}
                 className={({ isActive }) =>
                   `relative group flex items-center ${
-                    collapsed ? 'justify-center px-0' : 'justify-between px-3'
-                  } min-h-[40px] rounded-[10px] text-[14px] transition-colors ${
+                    collapsed ? 'justify-center px-0' : 'justify-between px-2.5'
+                  } min-h-[44px] rounded-[13px] text-[14px] transition-colors ${
                     isActive
-                      ? 'bg-black/[0.065] dark:bg-white/[0.11] text-[var(--label-primary)] font-semibold'
+                      ? 'text-[var(--label-primary)] font-semibold'
                       : 'text-[var(--label-secondary)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] hover:text-[var(--label-primary)] font-medium'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    {/* Active marker survives both expanded & collapsed icon rail */}
+                    {/* Fluid Spring Liquid Backdrop Pill on Desktop */}
                     {isActive && (
-                      <span
+                      <motion.span
+                        layoutId="desktop-nav-pill"
                         aria-hidden="true"
-                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--accent-ring)]"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-0 rounded-[13px] bg-black/[0.055] dark:bg-white/[0.09] border border-[var(--border-subtle)]"
                       />
                     )}
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Icon
+                    {/* Curved Edge Notch Accent */}
+                    {isActive && (
+                      <motion.span
+                        layoutId="desktop-nav-notch"
                         aria-hidden="true"
-                        className={`w-[18px] h-[18px] shrink-0 ${
-                          isActive
-                            ? 'text-accent'
-                            : 'text-[var(--label-tertiary)] group-hover:text-[var(--label-primary)]'
-                        }`}
-                        strokeWidth={1.85}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 420, damping: 28 }
+                        }
+                        className="absolute left-0 top-2.5 bottom-2.5 w-[3.5px] rounded-r-full bg-[var(--accent-ring)]"
                       />
+                    )}
+                    <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+                      <span className="relative flex h-8 w-8 items-center justify-center shrink-0">
+                        {/* Signature Glossy 3D Burgundy Orb gliding smoothly across Desktop Nav */}
+                        {isActive && (
+                          <motion.span
+                            layoutId="desktop-nav-orb"
+                            aria-hidden="true"
+                            transition={
+                              prefersReducedMotion
+                                ? { duration: 0.01 }
+                                : { type: 'spring', stiffness: 380, damping: 24, mass: 0.85 }
+                            }
+                            className="absolute inset-0 rounded-full"
+                            style={{
+                              background:
+                                'radial-gradient(circle at 30% 26%, color-mix(in srgb, var(--accent-glow-hex, #B60C27) 72%, #FFFFFF 28%) 0%, var(--accent-glow-hex, #B60C27) 38%, var(--accent-emerald, #500410) 88%)',
+                              boxShadow:
+                                '0 6px 14px -3px rgba(var(--accent-rgb), 0.55), inset 0 1.5px 3px rgba(255,255,255,0.36)',
+                            }}
+                          />
+                        )}
+                        <Icon
+                          aria-hidden="true"
+                          className={`relative z-10 w-[17px] h-[17px] transition-colors duration-150 ${
+                            isActive
+                              ? 'text-white'
+                              : 'text-[var(--label-tertiary)] group-hover:text-[var(--label-primary)]'
+                          }`}
+                          strokeWidth={isActive ? 2.1 : 1.85}
+                        />
+                      </span>
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </div>
                     {!collapsed && badgeCount !== null && (
                       <span
-                        className={`tabular-nums text-xs font-semibold px-2 py-0.5 rounded-full ${
+                        className={`relative z-10 tabular-nums text-xs font-semibold px-2 py-0.5 rounded-full ${
                           isActive
                             ? 'bg-accent-soft text-accent'
                             : 'bg-[var(--surface-well)] text-[var(--label-secondary)]'
@@ -303,14 +403,28 @@ export function AppShell() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => setTheme(opt.value)}
-                    className={`flex items-center justify-center gap-1 py-1.5 rounded-[8px] text-xs font-medium transition-colors ${
+                    className={`relative flex items-center justify-center gap-1 py-1.5 rounded-[8px] text-xs font-medium transition-colors ${
                       active
-                        ? 'bg-[var(--surface-solid)] text-[var(--label-primary)] font-semibold shadow-sm'
+                        ? 'text-[var(--label-primary)] font-semibold'
                         : 'text-[var(--label-secondary)] hover:text-[var(--label-primary)]'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.8} />
-                    <span>{opt.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="sidebar-theme-pill"
+                        aria-hidden="true"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0.01 }
+                            : { type: 'spring', stiffness: 460, damping: 32 }
+                        }
+                        className="absolute inset-0 rounded-[8px] bg-[var(--surface-solid)] shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1">
+                      <Icon className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.8} />
+                      <span>{opt.label}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -374,16 +488,27 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(7.25rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
-          <Outlet
-            context={
-              {
-                openNewProject,
-                openEditProject,
-                openInstallModal,
-              } satisfies AppOutletContext
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+          <motion.div
+            key={location.pathname}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
             }
-          />
+          >
+            <Outlet
+              context={
+                {
+                  openNewProject,
+                  openEditProject,
+                  openInstallModal,
+                } satisfies AppOutletContext
+              }
+            />
+          </motion.div>
         </main>
 
         <footer className="no-print hidden lg:flex w-full max-w-[1320px] mx-auto px-8 py-5 border-t border-[var(--border-hairline)] items-center justify-between text-xs text-[var(--label-tertiary)]">
@@ -394,90 +519,8 @@ export function AppShell() {
         </footer>
       </div>
 
-      {/* Mobile iOS Docked Tab Bar with Elevated Center "+ Proyek" Action Button */}
-      <nav
-        aria-label="Navigasi bawah mobile"
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 apple-chrome-glass border-t pb-safe shadow-[0_-8px_28px_-14px_rgba(15,23,42,0.22)]"
-      >
-        <div className="max-w-lg mx-auto px-2 pt-1.5 pb-1.5 grid grid-cols-5 items-end gap-1">
-          {MOBILE_LEFT_NAV.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.end
-              ? location.pathname === item.to
-              : location.pathname.startsWith(item.to);
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={`relative flex flex-col items-center justify-center gap-1 min-h-[50px] px-1 rounded-[12px] text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-accent-soft text-accent font-semibold'
-                    : 'text-[var(--label-secondary)]'
-                }`}
-              >
-                <Icon
-                  aria-hidden="true"
-                  className="w-[19px] h-[19px]"
-                  strokeWidth={isActive ? 2.15 : 1.75}
-                />
-                <span className="leading-none tracking-[-0.01em]">{item.mobileLabel}</span>
-              </NavLink>
-            );
-          })}
-
-          {/* Elevated Dead-Center Primary CTA: Tambah Proyek */}
-          <div className="flex flex-col items-center justify-end -mt-6">
-            <button
-              type="button"
-              onClick={openNewProject}
-              aria-label="Tambah Proyek Baru"
-              title="Tambah Proyek"
-              className="h-[54px] w-[54px] rounded-[18px] liquid-btn-primary flex items-center justify-center ring-[3px] ring-[var(--bg-grouped)] shadow-[0_10px_24px_-6px_rgba(var(--accent-rgb),0.55)] active:scale-95 transition-transform"
-            >
-              <Plus className="w-6 h-6 text-white" aria-hidden="true" strokeWidth={2.4} />
-            </button>
-            <span className="mt-1 text-[10px] font-semibold text-accent leading-none tracking-[-0.01em]">
-              Tambah
-            </span>
-          </div>
-
-          {MOBILE_RIGHT_NAV.map((item) => {
-            const Icon = item.icon;
-            const isActive = item.end
-              ? location.pathname === item.to
-              : location.pathname.startsWith(item.to);
-            const showDot = item.to === '/invoices' && unpaidInvoicesCount > 0;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={`relative flex flex-col items-center justify-center gap-1 min-h-[50px] px-1 rounded-[12px] text-[11px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-accent-soft text-accent font-semibold'
-                    : 'text-[var(--label-secondary)]'
-                }`}
-              >
-                <div className="relative">
-                  <Icon
-                    aria-hidden="true"
-                    className="w-[19px] h-[19px]"
-                    strokeWidth={isActive ? 2.15 : 1.75}
-                  />
-                  {showDot && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-[var(--surface-solid)]"
-                    />
-                  )}
-                </div>
-                <span className="leading-none tracking-[-0.01em]">{item.mobileLabel}</span>
-              </NavLink>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Signature Mobile Liquid Curved-Notch + Parabolic Jumping 3D Burgundy Orb Dock */}
+      <LiquidOrbNavBar slots={mobileNavSlots} activeIndex={mobileActiveIndex} />
 
       {/* Mobile Quick Utility & Settings Sheet (keeps mobile header uncluttered & breathable) */}
       <SheetModal
@@ -526,8 +569,39 @@ export function AppShell() {
             </div>
           </div>
 
-          {/* Quick Actions (Clients & Settings 1 tap away) */}
+          {/* Quick Actions (Clients, Sync & Settings 1 tap away) */}
           <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                if (cloudSyncStatus === 'synced' || cloudSyncStatus === 'error') {
+                  void syncWithCloudNow();
+                } else {
+                  setMobileMenuOpen(false);
+                  navigate('/settings');
+                }
+              }}
+              className="w-full min-h-[46px] px-4 rounded-[12px] liquid-btn-glass flex items-center justify-between text-[13px] font-semibold text-[var(--label-primary)]"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Cloud className="w-4 h-4 text-accent" aria-hidden="true" strokeWidth={1.9} />
+                <span>Sinkronisasi Desktop & HP</span>
+              </span>
+              <span
+                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                  cloudSyncStatus === 'synced'
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-accent-soft text-accent'
+                }`}
+              >
+                {cloudSyncStatus === 'synced'
+                  ? 'Cloud Aktif'
+                  : cloudSyncStatus === 'syncing'
+                    ? 'Sinkron...'
+                    : 'Mode Lokal'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => {

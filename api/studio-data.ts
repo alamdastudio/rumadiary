@@ -1,0 +1,187 @@
+/**
+ * Vercel Serverless Function: /api/studio-data
+ * Cross-device cloud persistence for Ruma Diary Studio (Desktop <-> Mobile sync).
+ * Uses Upstash Redis REST API (auto-provisioned via Vercel Marketplace Storage -> Upstash Redis)
+ * with zero extra npm dependencies. Gracefully returns `{ configured: false }` when
+ * no cloud store env vars are attached yet so local-only mode keeps working seamlessly.
+ */
+
+const REDIS_DATA_KEY = 'rumadiary:studio:snapshot:v1';
+const MAX_PAYLOAD_BYTES = 3_800_000; // stay safely inside Vercel 4.5 MB body limit
+
+interface RedisEnv {
+  url: string;
+  token: string;
+}
+
+function getRedisEnv(): RedisEnv | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    '';
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    '';
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ''), token };
+}
+
+function jsonResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+    },
+  });
+}
+
+function checkOptionalSyncSecret(request: Request): boolean {
+  const expected = process.env.STUDIO_SYNC_SECRET;
+  if (!expected) return true;
+  const provided = request.headers.get('x-rumadiary-sync-secret') || '';
+  return provided === expected;
+}
+
+async function runRedisCommand(env: RedisEnv, command: unknown[]): Promise<unknown> {
+  const res = await fetch(env.url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(command),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`Upstash REST error ${res.status}: ${detail.slice(0, 200)}`);
+  }
+
+  const body = (await res.json()) as { result?: unknown; error?: string };
+  if (body.error) {
+    throw new Error(`Upstash command error: ${body.error}`);
+  }
+  return body.result;
+}
+
+export async function GET(request: Request): Promise<Response> {
+  try {
+    if (!checkOptionalSyncSecret(request)) {
+      return jsonResponse({ configured: true, error: 'Unauthorized' }, 401);
+    }
+
+    const env = getRedisEnv();
+    if (!env) {
+      return jsonResponse({
+        configured: false,
+        snapshot: null,
+        updatedAt: 0,
+      });
+    }
+
+    const raw = await runRedisCommand(env, ['GET', REDIS_DATA_KEY]);
+    if (typeof raw !== 'string' || !raw.trim()) {
+      return jsonResponse({
+        configured: true,
+        snapshot: null,
+        updatedAt: 0,
+      });
+    }
+
+    const parsed = JSON.parse(raw) as {
+      data?: unknown;
+      updatedAt?: number;
+      deviceLabel?: string;
+    };
+
+    return jsonResponse({
+      configured: true,
+      snapshot: parsed.data ?? null,
+      updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
+      deviceLabel: parsed.deviceLabel || null,
+    });
+  } catch (error) {
+    console.error('[api/studio-data GET] Failed to load cloud snapshot:', error);
+    return jsonResponse(
+      {
+        configured: true,
+        error: 'Gagal membaca data cloud studio.',
+      },
+      500
+    );
+  }
+}
+
+export async function PUT(request: Request): Promise<Response> {
+  try {
+    if (!checkOptionalSyncSecret(request)) {
+      return jsonResponse({ configured: true, error: 'Unauthorized' }, 401);
+    }
+
+    const env = getRedisEnv();
+    if (!env) {
+      return jsonResponse({ configured: false, ok: false }, 200);
+    }
+
+    const rawText = await request.text();
+    if (rawText.length > MAX_PAYLOAD_BYTES) {
+      return jsonResponse(
+        {
+          configured: true,
+          ok: false,
+          error: 'Ukuran data melebihi batas sinkronisasi cloud (3,8 MB).',
+        },
+        413
+      );
+    }
+
+    const body = JSON.parse(rawText) as {
+      data?: { clients?: unknown; projects?: unknown };
+      updatedAt?: number;
+      deviceLabel?: string;
+    };
+
+    if (
+      !body ||
+      !body.data ||
+      !Array.isArray(body.data.clients) ||
+      !Array.isArray(body.data.projects)
+    ) {
+      return jsonResponse(
+        { configured: true, ok: false, error: 'Format snapshot studio tidak valid.' },
+        400
+      );
+    }
+
+    const updatedAt =
+      typeof body.updatedAt === 'number' && Number.isFinite(body.updatedAt)
+        ? body.updatedAt
+        : Date.now();
+
+    const envelope = {
+      data: body.data,
+      updatedAt,
+      deviceLabel: typeof body.deviceLabel === 'string' ? body.deviceLabel.slice(0, 60) : 'web',
+    };
+
+    await runRedisCommand(env, ['SET', REDIS_DATA_KEY, JSON.stringify(envelope)]);
+
+    return jsonResponse({
+      configured: true,
+      ok: true,
+      updatedAt,
+    });
+  } catch (error) {
+    console.error('[api/studio-data PUT] Failed to save cloud snapshot:', error);
+    return jsonResponse(
+      {
+        configured: true,
+        ok: false,
+        error: 'Gagal menyimpan data ke cloud studio.',
+      },
+      500
+    );
+  }
+}

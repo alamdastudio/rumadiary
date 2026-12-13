@@ -138,11 +138,11 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6 sm:space-y-7">
-      {/* Mobile-First Opening Flow: Greeting + Quote -> Interactive 3D Stage -> Financial Cards
-          Desktop XL Asymmetric Split: Left Command + Finance + Quote (7 cols) | Right 3D Stage (5 cols) */}
+      {/* Mobile-First Opening Flow: Sapaan -> Auto-Rotating 3D Stage -> Life & Philosopher Quotes -> Financial Cards
+          Desktop XL Asymmetric Split: Left Command + Finance + Quotes (7 cols) | Right Interactive 3D Stage (5 cols) */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
-        {/* BLOCK 1: Mobile = Sapaan + Quotes (tanpa "Ringkasan Studio") | Desktop = Sapaan + Ringkasan Studio + Aksi */}
-        <div className="order-1 xl:col-span-7 space-y-3.5 sm:space-y-4">
+        {/* BLOCK 1: Mobile = Sapaan + Jam (tanpa "Ringkasan Studio") | Desktop = Sapaan + Ringkasan Studio + Aksi */}
+        <div className="order-1 xl:col-span-7 space-y-3 sm:space-y-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
               <p className="text-xs font-medium text-[var(--label-secondary)] capitalize">
@@ -158,6 +158,11 @@ export function DashboardPage() {
               <span className="lg:hidden">{getGreeting()}</span>
               <span className="hidden lg:inline">Ringkasan Studio</span>
             </h1>
+
+            {/* Mobile subtle human greeting line (no "Ringkasan Studio" label) */}
+            <p className="lg:hidden text-[13px] text-[var(--label-secondary)] leading-relaxed">
+              Semoga harimu tenang, penuh makna, dan dimudahkan setiap langkahnya.
+            </p>
 
             {/* Desktop-only live status summary */}
             <p className="hidden lg:block text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
@@ -180,11 +185,6 @@ export function DashboardPage() {
                 </>
               )}
             </p>
-          </div>
-
-          {/* Mobile-only Editorial Quote immediately below Greeting */}
-          <div className="lg:hidden">
-            <DailyMotivationPulse variant="hero-mobile" />
           </div>
 
           {/* Desktop-only Primary Command Actions (mobile uses centered bottom "+" dock!) */}
@@ -214,7 +214,7 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {/* BLOCK 2: SINGLE Interactive 3D Spatial Showcase -> Right beneath Quotes on Mobile! */}
+        {/* BLOCK 2: SINGLE 3D Spatial Showcase -> Directly beneath Sapaan on Mobile (auto-rotating, smooth scroll!) */}
         <div className="order-2 xl:col-span-5 xl:col-start-8 xl:row-start-1 xl:row-span-2">
           <SpatialStage3D
             studioName={settings.studio.namaStudio}
@@ -228,8 +228,14 @@ export function DashboardPage() {
           />
         </div>
 
-        {/* BLOCK 3: Weighted Financial Cards + Mobile Quick Links + Desktop Motivation Pulse */}
+        {/* BLOCK 3: Mobile = Life & Philosopher Quotes RIGHT BELOW 3D Stage -> then Financial Cards & Quick Links
+            Desktop = Financial Cards + Life & Philosopher Quotes */}
         <div className="order-3 xl:col-span-7 space-y-4">
+          {/* Mobile-only Life & Philosopher Quotes positioned directly BELOW the 3D Stage */}
+          <div className="lg:hidden">
+            <DailyMotivationPulse variant="hero-mobile" />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <SpatialCard3D accentSheen maxTilt={8} className="rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
               <div className="spatial-pop-1 flex items-center justify-between gap-2">

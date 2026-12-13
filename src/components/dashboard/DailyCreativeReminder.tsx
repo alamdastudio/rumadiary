@@ -5,8 +5,8 @@ import {
   CheckCircle2,
   Clock,
   Compass,
-  Lightbulb,
   Plus,
+  Quote,
   Receipt,
   RefreshCw,
   Trash2,
@@ -58,8 +58,9 @@ interface DailyMotivationPulseProps {
 }
 
 /**
- * Editorial Daily Creative & Solutif Motivation Pulse.
- * Clean solid surface with no decorative color stripes (R-01, R-31).
+ * Editorial Daily Life, Wisdom & Human Spirit Quote Card.
+ * Curated quotes from philosophers, thinkers, and Nusantara figures
+ * with clean attribution and grounded daily reflection.
  */
 export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPulseProps) {
   const [offset, setOffset] = useState(0);
@@ -73,37 +74,45 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
 
   if (variant === 'hero-mobile') {
     return (
-      <div className="liquid-glass rounded-[18px] p-4 space-y-2.5">
+      <div className="liquid-glass rounded-[20px] p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent min-w-0">
-            <Lightbulb className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold min-w-0">
+            <Quote className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
             <span className="truncate">{current.tag}</span>
           </div>
 
           <button
             type="button"
             onClick={() => setOffset((n) => n + 1)}
-            aria-label="Ganti kutipan kreatif harian"
-            className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
+            aria-label="Ganti kutipan penyemangat hari ini"
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
-            <span>Lainnya</span>
+            <span>Kutipan Lain</span>
           </button>
         </div>
 
-        <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--label-primary)] leading-snug">
-          "{current.quote}"
-        </p>
+        <blockquote className="space-y-1.5">
+          <p className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--label-primary)] leading-relaxed">
+            "{current.quote}"
+          </p>
+          <footer className="text-xs font-medium text-[var(--label-secondary)]">
+            <strong className="text-[var(--label-primary)] font-semibold">
+              {current.author}
+            </strong>{' '}
+            · {current.role}
+          </footer>
+        </blockquote>
 
         {showTip ? (
-          <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-well)] px-3 py-2 text-xs text-[var(--label-secondary)] leading-relaxed">
+          <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-well)] px-3 py-2.5 text-xs text-[var(--label-secondary)] leading-relaxed">
             <Compass
               className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5"
               aria-hidden="true"
               strokeWidth={2}
             />
             <span>
-              <strong className="text-[var(--label-primary)]">Langkah solutif:</strong>{' '}
+              <strong className="text-[var(--label-primary)]">Refleksi hari ini:</strong>{' '}
               {current.actionTip}
             </span>
           </div>
@@ -114,7 +123,7 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--label-secondary)] hover:text-accent transition-colors"
           >
             <Compass className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" strokeWidth={2} />
-            <span>Lihat langkah solutif hari ini</span>
+            <span>Baca refleksi penyemangat hari ini</span>
           </button>
         )}
       </div>
@@ -122,11 +131,11 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
   }
 
   return (
-    <div className="liquid-glass rounded-2xl p-4 sm:p-5 space-y-2.5">
+    <div className="liquid-glass rounded-2xl p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold">
-            <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
+            <Quote className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
             <span>{current.tag}</span>
           </span>
           <span className="text-xs font-medium text-[var(--label-tertiary)] truncate">
@@ -137,17 +146,25 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
         <button
           type="button"
           onClick={() => setOffset((n) => n + 1)}
-          aria-label="Ganti motivasi kreatif harian"
+          aria-label="Ganti kutipan penyemangat hari ini"
           className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
-          <span>Inspirasi Lain</span>
+          <span>Kutipan Lain</span>
         </button>
       </div>
 
-      <p className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug">
-        "{current.quote}"
-      </p>
+      <blockquote className="space-y-1">
+        <p className="text-[15px] font-semibold text-[var(--label-primary)] leading-relaxed">
+          "{current.quote}"
+        </p>
+        <footer className="text-xs font-medium text-[var(--label-secondary)]">
+          <strong className="text-[var(--label-primary)] font-semibold">
+            {current.author}
+          </strong>{' '}
+          · {current.role}
+        </footer>
+      </blockquote>
 
       <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-well)] px-3 py-2 text-xs text-[var(--label-secondary)] leading-relaxed">
         <Compass
@@ -156,7 +173,7 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
           strokeWidth={2}
         />
         <span>
-          <strong className="text-[var(--label-primary)]">Langkah solutif:</strong>{' '}
+          <strong className="text-[var(--label-primary)]">Refleksi hari ini:</strong>{' '}
           {current.actionTip}
         </span>
       </div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruma-diary-studio-v3';
+const CACHE_NAME = 'ruma-diary-studio-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -35,6 +35,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   // Navigation requests: network-first, fallback to cached index.html for offline SPA support
   if (request.mode === 'navigate') {

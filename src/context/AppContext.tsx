@@ -1,9 +1,19 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_ADDONS, DEFAULT_PACKAGES } from '../constants/defaults';
 import {
   isStaleLegacySnapshot,
   storageRepository,
 } from '../repositories/storageRepository';
+import {
+  decodeSyncCode,
+  encodeSyncCode,
+  fetchCloudStudioSnapshot,
+  getLocalUpdatedAt,
+  pushCloudStudioSnapshot,
+  resolveSyncDirection,
+  setLocalUpdatedAt,
+  type CloudSyncStatus,
+} from '../utils/cloudSync';
 import type {
   AddonItem,
   AppDataSnapshot,
@@ -132,7 +142,12 @@ interface AppContextValue {
   resetCatalogToDefault: () => void;
   updateWhatsAppTemplates: (templates: WhatsAppTemplate[]) => void;
 
-  // Data Backup & Restore
+  // Data Backup, Cloud Sync & Device Transfer
+  cloudSyncStatus: CloudSyncStatus;
+  lastSyncedAt: string | null;
+  syncWithCloudNow: () => Promise<void>;
+  createSyncCode: () => string;
+  applySyncCode: (rawCode: string) => { ok: boolean; error?: string };
   exportDataJSON: () => string;
   importDataJSON: (rawJson: string) => { ok: boolean; error?: string };
   resetToSeedData: () => void;
@@ -145,8 +160,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     withAutoSyncedInvoices(storageRepository.load())
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>('checking');
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
-  // Persist to localStorage on changes & self-heal stale HMR / duplicate unpaid invoices
+  const dataRef = useRef<AppDataSnapshot>(data);
+  const isFirstPersistRef = useRef(true);
+  const applyingCloudRef = useRef(false);
+  const cloudConfiguredRef = useRef(false);
+  const pushTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
+
+  // Persist to localStorage on changes, self-heal invoices, & auto-push to Vercel Cloud when enabled
   useEffect(() => {
     if (isStaleLegacySnapshot(data)) {
       const fresh = storageRepository.reset();
@@ -164,7 +191,123 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     storageRepository.save(data);
+
+    if (isFirstPersistRef.current) {
+      isFirstPersistRef.current = false;
+      return;
+    }
+
+    if (applyingCloudRef.current) {
+      applyingCloudRef.current = false;
+      return;
+    }
+
+    const updatedAt = Date.now();
+    setLocalUpdatedAt(updatedAt);
+
+    if (cloudConfiguredRef.current) {
+      if (pushTimerRef.current) {
+        window.clearTimeout(pushTimerRef.current);
+      }
+      setCloudSyncStatus('syncing');
+      pushTimerRef.current = window.setTimeout(async () => {
+        const res = await pushCloudStudioSnapshot(dataRef.current, updatedAt);
+        if (!res.configured) {
+          cloudConfiguredRef.current = false;
+          setCloudSyncStatus('local-only');
+          return;
+        }
+        if (res.ok) {
+          setLocalUpdatedAt(res.updatedAt);
+          setLastSyncedAt(new Date(res.updatedAt).toISOString());
+          setCloudSyncStatus('synced');
+        } else {
+          setCloudSyncStatus('error');
+        }
+      }, 800);
+    }
   }, [data]);
+
+  const reconcileWithCloud = useCallback(async (opts?: { silent?: boolean }) => {
+    if (!opts?.silent) {
+      setCloudSyncStatus('syncing');
+    }
+    const fetched = await fetchCloudStudioSnapshot();
+    if (!fetched.configured) {
+      cloudConfiguredRef.current = false;
+      setCloudSyncStatus('local-only');
+      return { configured: false, changed: false };
+    }
+
+    cloudConfiguredRef.current = true;
+    if (fetched.error) {
+      setCloudSyncStatus('error');
+      return { configured: true, changed: false, error: fetched.error };
+    }
+
+    const localData = dataRef.current;
+    const localUpdatedAt = getLocalUpdatedAt();
+    const direction = resolveSyncDirection({
+      localData,
+      localUpdatedAt,
+      cloudData: fetched.snapshot,
+      cloudUpdatedAt: fetched.updatedAt,
+    });
+
+    if (direction === 'pull' && fetched.snapshot) {
+      const normalized = withAutoSyncedInvoices(fetched.snapshot);
+      applyingCloudRef.current = true;
+      storageRepository.save(normalized);
+      setLocalUpdatedAt(fetched.updatedAt || Date.now());
+      setData(normalized);
+      setLastSyncedAt(new Date(fetched.updatedAt || Date.now()).toISOString());
+      setCloudSyncStatus('synced');
+      return { configured: true, changed: true, direction: 'pull' as const };
+    }
+
+    if (direction === 'push') {
+      const pushTs = localUpdatedAt || Date.now();
+      const pushed = await pushCloudStudioSnapshot(localData, pushTs);
+      if (pushed.ok) {
+        setLocalUpdatedAt(pushed.updatedAt);
+        setLastSyncedAt(new Date(pushed.updatedAt).toISOString());
+        setCloudSyncStatus('synced');
+        return { configured: true, changed: true, direction: 'push' as const };
+      }
+      setCloudSyncStatus('error');
+      return { configured: true, changed: false, error: pushed.error };
+    }
+
+    if (fetched.updatedAt > 0) {
+      setLastSyncedAt(new Date(fetched.updatedAt).toISOString());
+    }
+    setCloudSyncStatus('synced');
+    return { configured: true, changed: false, direction: 'noop' as const };
+  }, []);
+
+  // Reconcile automatically on mount & whenever returning to the app on phone/desktop
+  useEffect(() => {
+    void reconcileWithCloud({ silent: true });
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void reconcileWithCloud({ silent: true });
+      }
+    };
+    const onFocus = () => {
+      void reconcileWithCloud({ silent: true });
+    };
+
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
+      if (pushTimerRef.current) {
+        window.clearTimeout(pushTimerRef.current);
+      }
+    };
+  }, [reconcileWithCloud]);
 
   // Keep browser tab title synced with studio name & tagline
   useEffect(() => {
@@ -955,6 +1098,52 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const syncWithCloudNow = useCallback(async () => {
+    const result = await reconcileWithCloud({ silent: false });
+    if (!result.configured) {
+      showToast(
+        'Cloud Sync belum terhubung di Vercel. Hubungkan Upstash Redis di Vercel Storage atau gunakan Kode Transfer.',
+        'default'
+      );
+      return;
+    }
+    if (result.error) {
+      showToast(result.error, 'error');
+      return;
+    }
+    if (result.direction === 'pull') {
+      showToast('Data terbaru dari perangkat lain berhasil ditarik.', 'success');
+    } else if (result.direction === 'push') {
+      showToast('Data perangkat ini berhasil diunggah ke cloud.', 'success');
+    } else {
+      showToast('Semua data Desktop & Mobile sudah sinkron.', 'success');
+    }
+  }, [reconcileWithCloud, showToast]);
+
+  const createSyncCode = useCallback(() => {
+    return encodeSyncCode(data);
+  }, [data]);
+
+  const applySyncCode = useCallback(
+    (rawCode: string) => {
+      try {
+        const imported = withAutoSyncedInvoices(decodeSyncCode(rawCode));
+        setData(imported);
+        showToast(
+          `Berhasil sinkron ${imported.clients.length} klien & ${imported.projects.length} proyek.`,
+          'success'
+        );
+        return { ok: true };
+      } catch (error) {
+        const msg =
+          error instanceof Error ? error.message : 'Kode sinkronisasi tidak valid.';
+        showToast(msg, 'error');
+        return { ok: false, error: msg };
+      }
+    },
+    [showToast]
+  );
+
   const exportDataJSON = useCallback(() => {
     return storageRepository.exportJSON(data);
   }, [data]);
@@ -1220,6 +1409,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteAddon,
       resetCatalogToDefault,
       updateWhatsAppTemplates,
+      cloudSyncStatus,
+      lastSyncedAt,
+      syncWithCloudNow,
+      createSyncCode,
+      applySyncCode,
       exportDataJSON,
       importDataJSON,
       resetToSeedData,
@@ -1275,6 +1469,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deleteAddon,
       resetCatalogToDefault,
       updateWhatsAppTemplates,
+      cloudSyncStatus,
+      lastSyncedAt,
+      syncWithCloudNow,
+      createSyncCode,
+      applySyncCode,
       exportDataJSON,
       importDataJSON,
       resetToSeedData,

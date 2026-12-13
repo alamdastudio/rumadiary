@@ -224,10 +224,12 @@ export function Studio3DCanvas({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [isTouchViewport, setIsTouchViewport] = useState(false);
 
+  const basePitch = variant === 'vault' ? 0.38 : 0.26;
   const stateRef = useRef({
     yaw: variant === 'vault' ? 0.55 : 0.42,
-    pitch: variant === 'vault' ? 0.38 : 0.26,
+    pitch: basePitch,
     velYaw: 0,
     velPitch: 0,
     dragging: false,
@@ -239,10 +241,16 @@ export function Studio3DCanvas({
   });
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (media.matches) {
+    const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motionMedia.matches) {
       setIsPaused(true);
     }
+
+    const touchMedia = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 1023px)');
+    const syncTouch = () => setIsTouchViewport(touchMedia.matches);
+    syncTouch();
+    touchMedia.addEventListener('change', syncTouch);
+    return () => touchMedia.removeEventListener('change', syncTouch);
   }, []);
 
   useEffect(() => {
@@ -276,7 +284,12 @@ export function Studio3DCanvas({
       const st = stateRef.current;
       if (!flatMode && !isPaused) {
         st.time += dt;
-        if (!st.dragging) {
+        if (isTouchViewport) {
+          // Pure autonomous cinematic 3D orbit on mobile/touch (never interferes with vertical scroll)
+          st.yaw += dt * 0.52;
+          st.pitch = basePitch + Math.sin(st.time * 0.72) * 0.12;
+          st.pointerLightX = Math.sin(st.time * 0.55) * 0.6;
+        } else if (!st.dragging) {
           st.yaw += dt * 0.42 + st.velYaw;
           st.pitch = clamp(st.pitch + st.velPitch, -0.85, 0.95);
           st.velYaw *= 0.92;
@@ -658,10 +671,11 @@ export function Studio3DCanvas({
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [variant, metricPct, accentColor, isPaused, flatMode, isDragging]);
+  }, [variant, basePitch, metricPct, accentColor, isPaused, flatMode, isDragging, isTouchViewport]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!interactive || flatMode) return;
+    // Never hijack touch scrolling on mobile/tablet
+    if (!interactive || flatMode || isTouchViewport || e.pointerType === 'touch') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     stateRef.current.dragging = true;
     stateRef.current.lastX = e.clientX;
@@ -672,7 +686,7 @@ export function Studio3DCanvas({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!interactive || flatMode) return;
+    if (!interactive || flatMode || isTouchViewport || e.pointerType === 'touch') return;
     const rect = e.currentTarget.getBoundingClientRect();
     stateRef.current.pointerLightX = ((e.clientX - rect.left) / rect.width - 0.5) * 1.4;
     stateRef.current.pointerLightY = ((e.clientY - rect.top) / rect.height - 0.5) * 1.2;
@@ -724,10 +738,10 @@ export function Studio3DCanvas({
   };
 
   return (
-    <div className={`relative w-full ${heightClass} select-none`}>
+    <div className={`relative w-full ${heightClass} select-none ${isTouchViewport ? 'touch-pan-y' : ''}`}>
       <canvas
         ref={canvasRef}
-        tabIndex={interactive && !flatMode ? 0 : -1}
+        tabIndex={interactive && !flatMode && !isTouchViewport ? 0 : -1}
         role="img"
         aria-label={
           ariaLabel ||
@@ -740,21 +754,27 @@ export function Studio3DCanvas({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
-        className={`w-full h-full block touch-none rounded-[18px] ${
-          interactive && !flatMode
-            ? isDragging
-              ? 'cursor-grabbing'
-              : 'cursor-grab'
-            : 'cursor-default'
+        className={`w-full h-full block rounded-[18px] ${
+          isTouchViewport
+            ? 'touch-pan-y pointer-events-none'
+            : interactive && !flatMode
+              ? isDragging
+                ? 'touch-none cursor-grabbing'
+                : 'touch-none cursor-grab'
+              : 'cursor-default'
         }`}
       />
 
       {interactive && !flatMode && (
         <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-black/45 border border-white/12 text-xs font-medium text-[#D6DBE5]">
-            <Move3d className="w-3.5 h-3.5" style={{ color: 'var(--accent-text-dark, #34D399)' }} aria-hidden="true" strokeWidth={1.85} />
-            <span>Geser 360°</span>
-          </div>
+          {!isTouchViewport ? (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-black/45 border border-white/12 text-xs font-medium text-[#D6DBE5]">
+              <Move3d className="w-3.5 h-3.5" style={{ color: 'var(--accent-text-dark, #34D399)' }} aria-hidden="true" strokeWidth={1.85} />
+              <span>Geser 360°</span>
+            </div>
+          ) : (
+            <span />
+          )}
 
           <div className="pointer-events-auto flex items-center gap-1.5">
             <button
@@ -771,15 +791,17 @@ export function Studio3DCanvas({
                 <Pause className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
               )}
             </button>
-            <button
-              type="button"
-              onClick={handleResetView}
-              aria-label="Reset sudut kamera 3D"
-              title="Reset sudut 3D"
-              className="h-9 w-9 rounded-[9px] bg-black/50 hover:bg-black/70 border border-white/15 text-white flex items-center justify-center transition-colors"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
-            </button>
+            {!isTouchViewport && (
+              <button
+                type="button"
+                onClick={handleResetView}
+                aria-label="Reset sudut kamera 3D"
+                title="Reset sudut 3D"
+                className="h-9 w-9 rounded-[9px] bg-black/50 hover:bg-black/70 border border-white/15 text-white flex items-center justify-center transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
+              </button>
+            )}
           </div>
         </div>
       )}

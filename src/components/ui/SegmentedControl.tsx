@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -21,10 +22,15 @@ export function SegmentedControl<T extends string>({
   options,
   value,
   onChange,
+  layoutId,
   size = 'md',
   fullWidth = false,
   className = '',
 }: SegmentedControlProps<T>) {
+  const autoId = useId();
+  const prefersReducedMotion = useReducedMotion();
+  const resolvedLayoutId = layoutId || `segmented-${autoId}`;
+
   const paddingClass =
     size === 'sm' ? 'px-3 min-h-[36px] text-xs' : 'px-3.5 min-h-[38px] text-[13px]';
 
@@ -44,27 +50,41 @@ export function SegmentedControl<T extends string>({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(option.value)}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[8px] font-medium transition-colors duration-150 select-none whitespace-nowrap ${paddingClass} ${
+            className={`relative inline-flex items-center justify-center gap-1.5 rounded-[8px] font-medium transition-colors duration-150 select-none whitespace-nowrap ${paddingClass} ${
               fullWidth ? 'flex-1' : ''
             } ${
               isActive
-                ? 'bg-[var(--surface-solid)] text-[var(--label-primary)] font-semibold shadow-sm border border-[var(--border-subtle)]'
-                : 'text-[var(--label-secondary)] hover:text-[var(--label-primary)] border border-transparent'
+                ? 'text-[var(--label-primary)] font-semibold'
+                : 'text-[var(--label-secondary)] hover:text-[var(--label-primary)]'
             }`}
           >
-            {option.icon}
-            <span>{option.label}</span>
-            {typeof option.count === 'number' && (
-              <span
-                className={`tabular-nums text-xs px-1.5 py-0.5 rounded-full ${
-                  isActive
-                    ? 'bg-[var(--surface-well)] text-[var(--label-primary)]'
-                    : 'text-[var(--label-tertiary)]'
-                }`}
-              >
-                {option.count}
-              </span>
+            {isActive && (
+              <motion.span
+                layoutId={resolvedLayoutId}
+                aria-hidden="true"
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.01 }
+                    : { type: 'spring', stiffness: 460, damping: 32 }
+                }
+                className="absolute inset-0 rounded-[8px] bg-[var(--surface-solid)] shadow-sm border border-[var(--border-subtle)]"
+              />
             )}
+            <span className="relative z-10 inline-flex items-center justify-center gap-1.5">
+              {option.icon}
+              <span>{option.label}</span>
+              {typeof option.count === 'number' && (
+                <span
+                  className={`tabular-nums text-xs px-1.5 py-0.5 rounded-full ${
+                    isActive
+                      ? 'bg-accent-soft text-accent'
+                      : 'text-[var(--label-tertiary)]'
+                  }`}
+                >
+                  {option.count}
+                </span>
+              )}
+            </span>
           </button>
         );
       })}

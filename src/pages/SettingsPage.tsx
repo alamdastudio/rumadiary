@@ -3,6 +3,10 @@ import { useOutletContext } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Building2,
+  Check,
+  Cloud,
+  CloudOff,
+  Copy,
   Database,
   Download,
   KeyRound,
@@ -14,6 +18,7 @@ import {
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   ShieldCheck,
@@ -84,6 +89,11 @@ export function SettingsPage() {
     deleteAddon,
     resetCatalogToDefault,
     updateWhatsAppTemplates,
+    cloudSyncStatus,
+    lastSyncedAt,
+    syncWithCloudNow,
+    createSyncCode,
+    applySyncCode,
     exportDataJSON,
     importDataJSON,
     resetToSeedData,
@@ -123,6 +133,8 @@ export function SettingsPage() {
   const [addonSupportsQty, setAddonSupportsQty] = useState(false);
 
   const [confirmReset, setConfirmReset] = useState(false);
+  const [syncCodeInput, setSyncCodeInput] = useState('');
+  const [copiedSyncCode, setCopiedSyncCode] = useState(false);
 
   // Admin Security Credentials State
   const [adminUserDisplay, setAdminUserDisplay] = useState(
@@ -969,12 +981,138 @@ export function SettingsPage() {
         </div>
       )}
 
-      {/* TAB 4: Manajemen Data */}
+      {/* TAB 4: Manajemen Data & Sinkronisasi Desktop <-> Mobile */}
       {activeTab === 'data' && (
         <div className="space-y-6">
           <InsetGroup
-            title="Cadangkan & Pulihkan Data"
-            footer="Seluruh data klien, proyek, retainer, termin, dan pengaturan tersimpan secara lokal di browser (localStorage). Migrasi otomatis menjaga keamanan data versi lama."
+            title="Sinkronisasi Desktop & Mobile (Cloud & Transfer Instan)"
+            footer="Data klien, proyek, dan invoice Anda tersimpan lokal di browser. Hubungkan Upstash Redis (Gratis) di Vercel Storage agar Desktop & Mobile sinkron otomatis, atau gunakan Kode Transfer Instan di bawah."
+          >
+            {/* Live Cloud Status Row */}
+            <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div
+                  className={`h-10 w-10 rounded-[12px] flex items-center justify-center shrink-0 ${
+                    cloudSyncStatus === 'synced'
+                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-accent-soft text-accent'
+                  }`}
+                >
+                  {cloudSyncStatus === 'synced' || cloudSyncStatus === 'syncing' ? (
+                    <Cloud className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
+                  ) : (
+                    <CloudOff className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-[var(--label-primary)]">
+                    {cloudSyncStatus === 'synced'
+                      ? 'Cloud Sync Aktif (Desktop & Mobile Otomatis)'
+                      : cloudSyncStatus === 'syncing'
+                        ? 'Menyinkronkan data dengan cloud...'
+                        : cloudSyncStatus === 'error'
+                          ? 'Sinkronisasi cloud tertunda'
+                          : 'Mode Penyimpanan Lokal (Per Perangkat)'}
+                  </div>
+                  <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
+                    {cloudSyncStatus === 'synced' && lastSyncedAt
+                      ? `Terakhir sinkron: ${new Date(lastSyncedAt).toLocaleTimeString('id-ID', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          second: '2-digit',
+                        })}. Perubahan di laptop otomatis muncul di HP.`
+                      : 'Karena localStorage terpisah di tiap perangkat, data yang ditambah di PC belum otomatis muncul di HP sampai database cloud diaktifkan di Vercel Storage (Upstash Redis gratis).'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void syncWithCloudNow()}
+                disabled={cloudSyncStatus === 'syncing'}
+                className="min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] liquid-btn-glass inline-flex items-center justify-center gap-2 text-xs font-semibold text-accent shrink-0"
+              >
+                <RefreshCw
+                  className={`w-4 h-4 ${cloudSyncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                  strokeWidth={1.9}
+                />
+                <span>Cek & Sinkronkan</span>
+              </button>
+            </div>
+
+            {cloudSyncStatus !== 'synced' && (
+              <div className="relative z-10 px-4 sm:px-5 py-3.5 bg-[var(--surface-secondary)] text-xs text-[var(--label-secondary)] leading-relaxed space-y-1.5">
+                <div className="font-semibold text-[var(--label-primary)]">
+                  Aktifkan Sinkronisasi Otomatis Gratis di Vercel (2 Menit):
+                </div>
+                <p>
+                  1. Buka dashboard proyek <strong>rumadiary</strong> di Vercel -&gt; tab <strong>Storage</strong> -&gt; klik <strong>Create Database</strong> -&gt; pilih <strong>Upstash Redis (Free)</strong> -&gt; <strong>Connect</strong>.
+                </p>
+                <p>
+                  2. Redeploy 1 kali. Endpoint <code>/api/studio-data</code> sudah siap terpasang dan langsung menyinkronkan data Desktop ke HP secara otomatis tanpa menghapus data lama.
+                </p>
+              </div>
+            )}
+
+            {/* Instant Device-to-Device Transfer Code (works right now without server setup!) */}
+            <div className="relative z-10 px-4 sm:px-5 py-4 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div className="text-[14px] font-semibold text-[var(--label-primary)]">
+                    Transfer Instan (Laptop ke HP / Sebaliknya)
+                  </div>
+                  <div className="text-xs text-[var(--label-secondary)] mt-0.5">
+                    Salin kode transfer dari Desktop (mis. kirim ke chat WA pribadi), lalu tempel di HP untuk memindahkan seluruh klien & proyek dalam 1 klik.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const code = createSyncCode();
+                    navigator.clipboard?.writeText(code);
+                    setCopiedSyncCode(true);
+                    showToast('Kode sinkronisasi disalin! Tempel di perangkat tujuan.', 'success');
+                    window.setTimeout(() => setCopiedSyncCode(false), 2600);
+                  }}
+                  className="min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] liquid-btn-primary inline-flex items-center justify-center gap-2 text-xs font-semibold shrink-0"
+                >
+                  {copiedSyncCode ? (
+                    <Check className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
+                  ) : (
+                    <Copy className="w-4 h-4" aria-hidden="true" strokeWidth={1.9} />
+                  )}
+                  <span>{copiedSyncCode ? 'Kode Disalin' : 'Salin Kode Transfer'}</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={syncCodeInput}
+                  onChange={(e) => setSyncCodeInput(e.target.value)}
+                  placeholder="Tempel kode RUMA-SYNC-V1:... dari perangkat lain di sini"
+                  aria-label="Kode transfer sinkronisasi"
+                  className="flex-1 min-w-0 min-h-[44px] rounded-[10px] liquid-input px-3.5 py-2 text-[14px] sm:text-xs font-mono placeholder:font-sans placeholder:text-[var(--label-tertiary)]"
+                />
+                <button
+                  type="button"
+                  disabled={!syncCodeInput.trim()}
+                  onClick={() => {
+                    const res = applySyncCode(syncCodeInput);
+                    if (res.ok) setSyncCodeInput('');
+                  }}
+                  className="min-h-[44px] px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
+                >
+                  Terapkan Data
+                </button>
+              </div>
+            </div>
+          </InsetGroup>
+
+          <InsetGroup
+            title="Cadangkan & Pulihkan File JSON"
+            footer="Simpan file backup .json secara berkala sebagai arsip cadangan offline."
           >
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>

@@ -2,81 +2,173 @@ export interface DailyMotivationItem {
   id: string;
   tag: string;
   quote: string;
+  author: string;
+  role: string;
   actionTip: string;
 }
 
 export const DAILY_CREATIVE_MOTIVATIONS: DailyMotivationItem[] = [
   {
-    id: 'm1',
-    tag: 'Eksekusi Aktif',
-    quote: 'Karya besar selalu lahir dari 20 menit pertama yang langsung dieksekusi, bukan dari menunggu mood sempurna.',
-    actionTip: 'Buka 1 proyek prioritas dan selesaikan rough cut atau sketsa awal dulu sebelum memoles detail kecil.',
+    id: 'q1',
+    tag: 'Filosofi Hidup',
+    quote: 'Kebahagiaan hidupmu bergantung pada kualitas pikiranmu.',
+    author: 'Marcus Aurelius',
+    role: 'Filsuf Stoik',
+    actionTip:
+      'Mulai hari dengan memilih satu pikiran yang tenang dan jernih sebelum membuka pesan atau daftar pekerjaan.',
   },
   {
-    id: 'm2',
-    tag: 'Solusi Visual',
-    quote: 'Setiap revisi klien adalah petunjuk untuk membuat hasil akhir lebih tajam, bukan hambatan kreativitas.',
-    actionTip: 'Rangkum catatan klien dalam 3 poin konkret lalu eksekusi berurutan agar cepat ACC sekali kirim.',
+    id: 'q2',
+    tag: 'Keberanian',
+    quote: 'Jangan takut jatuh, karena yang tidak pernah memanjatlah yang tidak pernah jatuh.',
+    author: 'Buya Hamka',
+    role: 'Ulama & Sastrawan Indonesia',
+    actionTip:
+      'Ambil satu langkah yang sempat kamu tunda hari ini; kesalahan kecil bisa diperbaiki, tetapi diam tidak mengubah apa pun.',
   },
   {
-    id: 'm3',
-    tag: 'Fokus Detail',
-    quote: 'Tiga detik pertama menentukan apakah audiens berhenti menggulir atau terus menonton karya Anda.',
-    actionTip: 'Tinjau ulang frame pembuka foto, video, atau desain hari ini: pastikan kontras, ritme, dan subjek langsung berbicara.',
+    id: 'q3',
+    tag: 'Semangat Manusia',
+    quote: 'Bukan karena segala sesuatu sulit kita tidak berani; justru karena kita tidak berani, segalanya menjadi sulit.',
+    author: 'Seneca',
+    role: 'Filsuf Stoik',
+    actionTip:
+      'Pecah pekerjaan yang terasa berat menjadi langkah 15 menit pertama lalu langsung mulai tanpa overthinking.',
   },
   {
-    id: 'm4',
-    tag: 'Ritme Studio',
-    quote: 'Sistem yang rapi membebaskan pikiran kreatif Anda untuk fokus penuh pada rasa, cahaya, dan cerita.',
-    actionTip: 'Sisihkan 5 menit merapikan folder raw footage dan preset agar pencarian bahan berikutnya lebih cepat.',
+    id: 'q4',
+    tag: 'Ketekunan',
+    quote: 'Jika kamu tidak sanggup menahan lelahnya belajar, maka kamu harus sanggup menahan perihnya kebodohan.',
+    author: 'Imam Syafi\'i',
+    role: 'Ulama & Cendekiawan',
+    actionTip:
+      'Rasa lelah hari ini adalah investasi untuk dirimu di masa depan. Hargai prosesmu dan jangan lupa minum air serta istirahat sejenak.',
   },
   {
-    id: 'm5',
-    tag: 'Kepercayaan Klien',
-    quote: 'Komunikasi progres yang proaktif memberi rasa tenang pada klien, bahkan sebelum file final terkirim.',
-    actionTip: 'Kirim update singkat 1 kalimat ke klien proyek aktif hari ini agar mereka tahu karyanya sedang dikerjakan serius.',
+    id: 'q5',
+    tag: 'Makna Hidup',
+    quote: 'Antara stimulus dan respons terdapat sebuah ruang. Di ruang itulah terletak kuasa kita untuk memilih sikap, dan di dalam pilihan itu tumbuh kebebasan kita.',
+    author: 'Viktor E. Frankl',
+    role: 'Psikiater & Penulis',
+    actionTip:
+      'Saat keadaan tidak sesuai rencana, beri jeda tiga tarikan napas sebelum bereaksi agar kamu tetap memegang kendali.',
   },
   {
-    id: 'm6',
-    tag: 'Bertumbuh Konsisten',
-    quote: 'Satu eksperimen kecil pada warna, komposisi, atau transisi hari ini akan menaikkan standar studio bulan depan.',
-    actionTip: 'Coba satu teknik grading atau layout baru di proyek hari ini, lalu simpan sebagai preset andalan studio.',
+    id: 'q6',
+    tag: 'Ketangguhan',
+    quote: 'Luka adalah tempat cahaya masuk ke dalam dirimu.',
+    author: 'Jalaluddin Rumi',
+    role: 'Penyair & Filsuf',
+    actionTip:
+      'Masa sulit yang pernah kamu lewati bukan tanda kelemahan, melainkan bukti bahwa kamu sudah tumbuh jauh lebih kuat.',
   },
   {
-    id: 'm7',
-    tag: 'Solutif & Tenang',
-    quote: 'Saat ide terasa buntu, ubah sudut pandang: lihat masalah klien terlebih dahulu, solusi visualnya akan muncul sendiri.',
-    actionTip: 'Tanyakan satu hal sebelum mendesain atau mengedit: emosi apa yang ingin dirasakan penonton setelah melihat karya ini?',
+    id: 'q7',
+    tag: 'Bertumbuh',
+    quote: 'Setiap orang menjadi guru, setiap rumah menjadi sekolah.',
+    author: 'Ki Hajar Dewantara',
+    role: 'Bapak Pendidikan Indonesia',
+    actionTip:
+      'Jadikan setiap obrolan, proyek, dan hari biasa hari ini sebagai ruang belajar untuk menjadi manusia yang lebih bijak.',
   },
   {
-    id: 'm8',
-    tag: 'Karya Bernilai',
-    quote: 'Harga jasa Anda tumbuh sejalan dengan ketenangan, ketepatan waktu, dan kejelasan solusi yang Anda bawa.',
-    actionTip: 'Pastikan setiap proyek selesai hari ini langsung dicek kelengkapan finalnya dan dicatat rapi di Invoice & Keuangan.',
+    id: 'q8',
+    tag: 'Ketenangan',
+    quote: 'Bukan peristiwa yang mengguncang manusia, melainkan cara pandang manusia terhadap peristiwa tersebut.',
+    author: 'Epictetus',
+    role: 'Filsuf Stoik',
+    actionTip:
+      'Pisahkan hal yang bisa kamu kendalikan hari ini dari hal yang di luar kuasamu, lalu curahkan energimu hanya pada yang bisa kamu ubah.',
   },
   {
-    id: 'm9',
-    tag: 'Energi Kreatif',
-    quote: 'Mata yang segar menghasilkan grading lebih akurat dan komposisi lebih hidup dibanding bekerja tanpa jeda.',
-    actionTip: 'Gunakan ritme fokus 50 menit kerja dan 10 menit istirahat mata sebelum melakukan pengecekan warna akhir.',
+    id: 'q9',
+    tag: 'Kebiasaan Baik',
+    quote: 'Kita adalah apa yang berulang kali kita lakukan. Keunggulan bukanlah satu tindakan, melainkan kebiasaan.',
+    author: 'Aristoteles',
+    role: 'Filsuf Yunani',
+    actionTip:
+      'Fokus menuntaskan kebiasaan baik yang kecil tapi konsisten hari ini; hasil besar selalu mengikuti irama harian.',
   },
   {
-    id: 'm10',
-    tag: 'Portofolio Hidup',
-    quote: 'Setiap proyek klien yang tuntas adalah bukti kualitas terbaik untuk menarik proyek yang lebih besar berikutnya.',
-    actionTip: 'Ambil 1 cuplikan atau frame terbaik dari pekerjaan minggu ini untuk disiapkan menjadi etalase karya Ruma Diary Studio.',
+    id: 'q10',
+    tag: 'Harapan',
+    quote: 'Habis gelap terbitlah terang.',
+    author: 'R.A. Kartini',
+    role: 'Pemikir & Pejuang',
+    actionTip:
+      'Jika hari ini terasa berat, ingat bahwa fase redup selalu bersifat sementara. Tetap nyalakan satu langkah baik sekecil apa pun.',
   },
   {
-    id: 'm11',
-    tag: 'Langkah Praktis',
-    quote: 'Selesai dan terkirim dengan standar rapi jauh lebih berdampak daripada sempurna yang terus tertunda.',
-    actionTip: 'Tetapkan jam kirim draft hari ini, kunci keputusan kreatif utama, lalu kirim preview tepat waktu.',
+    id: 'q11',
+    tag: 'Makna & Karya',
+    quote: 'Orang boleh pandai setinggi langit, tapi selama ia tidak menulis, ia akan hilang di dalam masyarakat dan dari sejarah.',
+    author: 'Pramoedya Ananta Toer',
+    role: 'Sastrawan Indonesia',
+    actionTip:
+      'Abadikan jejak karyamu, catatanmu, dan cerita hidupmu dengan tulus, karena karya jujur akan selalu menemukan maknanya.',
   },
   {
-    id: 'm12',
-    tag: 'Arus Kas Sehat',
-    quote: 'Kreativitas yang berkelanjutan selalu ditopang pencatatan keuangan yang disiplin dan penagihan yang profesional.',
-    actionTip: 'Luangkan 2 menit mengecek daftar invoice siap kirim dan pantau target pemasukan di Database Keuangan.',
+    id: 'q12',
+    tag: 'Langkah Konsisten',
+    quote: 'Tidak masalah seberapa lambat kamu melangkah, selama kamu tidak pernah berhenti.',
+    author: 'Confucius',
+    role: 'Filsuf',
+    actionTip:
+      'Kamu tidak harus berlari cepat hari ini. Satu kemajuan kecil yang benar-benar selesai sudah cukup untuk membuatmu bangga malam nanti.',
+  },
+  {
+    id: 'q13',
+    tag: 'Kejernihan Diri',
+    quote: 'Mengetahui diri sendiri adalah awal dari segala kebijaksanaan dan ketenangan hati.',
+    author: 'Imam Al-Ghazali',
+    role: 'Filsuf & Ulama',
+    actionTip:
+      'Tanyakan pada dirimu sendiri hari ini: apa yang benar-benar tubuh dan hatimu butuhkan agar tetap utuh dan bersemangat?',
+  },
+  {
+    id: 'q14',
+    tag: 'Harga Diri',
+    quote: 'Kamu mungkin tidak bisa mengendalikan semua peristiwa yang terjadi padamu, tetapi kamu dapat memilih untuk tidak dikecilkan olehnya.',
+    author: 'Maya Angelou',
+    role: 'Penyair & Penulis',
+    actionTip:
+      'Berdirilah tegak atas nilai dirimu hari ini. Kritik dan rintangan boleh datang, tetapi martabat dan semangatmu tetap milikmu.',
+  },
+  {
+    id: 'q15',
+    tag: 'Tujuan Hidup',
+    quote: 'Siapa yang memiliki alasan "mengapa" untuk hidup, hampir selalu mampu menanggung segala cara "bagaimana".',
+    author: 'Friedrich Nietzsche',
+    role: 'Filsuf',
+    actionTip:
+      'Ingat kembali untuk siapa dan demi mimpi apa kamu berjuang hari ini; alasan yang kuat akan menghidupkan kembali energimu.',
+  },
+  {
+    id: 'q16',
+    tag: 'Langkah Pertama',
+    quote: 'Perjalanan seribu langkah selalu dimulai dari satu langkah pertama.',
+    author: 'Lao Tzu',
+    role: 'Filsuf · Tao Te Ching',
+    actionTip:
+      'Tidak perlu melihat seluruh tangga sampai puncak hari ini; cukup pastikan satu pijakan di depanmu kokoh.',
+  },
+  {
+    id: 'q17',
+    tag: 'Sudut Pandang',
+    quote: 'Di tengah setiap kesulitan, selalu tersimpan peluang.',
+    author: 'Albert Einstein',
+    role: 'Fisikawan & Pemikir',
+    actionTip:
+      'Saat menemukan jalan buntu hari ini, ubah cara melihatnya: selalu ada sudut baru yang menunggu dicoba dengan kepala dingin.',
+  },
+  {
+    id: 'q18',
+    tag: 'Membangun Baru',
+    quote: 'Rahasia perubahan adalah memusatkan seluruh energimu bukan untuk melawan masa lalu, melainkan untuk membangun yang baru.',
+    author: 'Socrates',
+    role: 'Filsuf Yunani',
+    actionTip:
+      'Maafkan hal yang belum sempurna kemarin, lalu arahkan seluruh tenagamu untuk membangun hari ini dengan lebih baik.',
   },
 ];
 
@@ -88,24 +180,24 @@ export function getTimeOfDayCreativePrompt(date = new Date()): {
   if (hour < 11) {
     return {
       phaseLabel: 'Fokus Pagi',
-      guidance: 'Energi sedang puncak: prioritaskan konsep & pengerjaan proyek utama.',
+      guidance: 'Pikiran sedang segar: tata niat hari ini dan selesaikan prioritas terpenting lebih dulu.',
     };
   }
   if (hour < 15) {
     return {
       phaseLabel: 'Momentum Siang',
-      guidance: 'Jaga ritme eksekusi, kirim preview draft, dan jawab pesan klien.',
+      guidance: 'Jaga ritme kerja tetap tenang, sempatkan makan & minum, lalu lanjutkan langkah kecil berikutnya.',
     };
   }
   if (hour < 18) {
     return {
       phaseLabel: 'Finishing Sore',
-      guidance: 'Waktunya poles detail akhir, ekspor file, dan kirim tagihan selesai.',
+      guidance: 'Tuntaskan pekerjaan yang tersisa dan syukuri setiap progres yang berhasil kamu selesaikan hari ini.',
     };
   }
   return {
     phaseLabel: 'Refleksi Malam',
-    guidance: 'Kunci progres hari ini, catat target besok, lalu istirahat agar mata segar.',
+    guidance: 'Kamu sudah berjuang hari ini. Catat rencana besok, lepaskan beban, dan beristirahatlah dengan tenang.',
   };
 }
 
