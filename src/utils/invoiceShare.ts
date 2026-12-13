@@ -32,6 +32,8 @@ export interface ShareableInvoicePayload {
   cb?: string;
   /** Client WhatsApp (optional) */
   cw?: string;
+  /** Client profile photo data URL or image URL (optional, omitted from compact share URLs) */
+  cp?: string;
   /** Invoice title / service summary */
   t: string;
   /** Issue date YYYY-MM-DD */
@@ -48,6 +50,89 @@ export interface ShareableInvoicePayload {
   note?: string;
   /** Line items: [deskripsi, qty, hargaSatuan, subdeskripsi?] */
   it: [string, number, number, string?][];
+}
+
+export const PRIVATE_VENDOR_TOKENS = new Set([
+  'private',
+  'pribadi',
+  'personal',
+  'individu',
+  'individual',
+  'perorangan',
+  'klien pribadi',
+  'klien private',
+  'non-travel',
+  'non travel',
+  'tanpa vendor',
+  'tanpa travel',
+  'none',
+  'n/a',
+  '-',
+]);
+
+/**
+ * Returns true when a client brand / vendor label represents a private/personal client
+ * so invoices omit redundant "Private" or "Travel/Vendor" labels cleanly.
+ */
+export function isPrivateVendorLabel(raw?: string | null): boolean {
+  if (!raw) return true;
+  const normalized = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!normalized) return true;
+  return PRIVATE_VENDOR_TOKENS.has(normalized);
+}
+
+/** Returns a clean displayable brand/travel name, or undefined for private/empty clients. */
+export function sanitizeClientBrand(raw?: string | null): string | undefined {
+  if (isPrivateVendorLabel(raw)) return undefined;
+  return raw!.trim();
+}
+
+/**
+ * Cleans invoice item subdescriptions:
+ * - Removes "Travel/Vendor: Private" (and other private/personal variants) completely.
+ * - Simplifies "Travel/Vendor: <Nama>" to "<Nama>" for real travel/vendor partners.
+ */
+export function sanitizeInvoiceSubdeskripsi(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const segments = raw
+    .split(/\s*[·|]\s*/)
+    .map((seg) => seg.trim())
+    .filter(Boolean);
+
+  const cleaned: string[] = [];
+  for (const seg of segments) {
+    const labeledMatch = seg.match(
+      /^(?:travel\s*\/\s*vendor|vendor|travel)\s*:\s*(.+)$/i
+    );
+    if (labeledMatch) {
+      const value = labeledMatch[1].trim();
+      if (!isPrivateVendorLabel(value)) {
+        cleaned.push(value);
+      }
+      continue;
+    }
+    if (isPrivateVendorLabel(seg)) {
+      continue;
+    }
+    cleaned.push(seg);
+  }
+
+  return cleaned.length > 0 ? cleaned.join(' · ') : undefined;
+}
+
+export function sanitizeShareablePayload(
+  payload: ShareableInvoicePayload
+): ShareableInvoicePayload {
+  return {
+    ...payload,
+    cb: sanitizeClientBrand(payload.cb),
+    it: payload.it.map(([desc, qty, price, subdesc]) => [
+      desc,
+      qty,
+      price,
+      sanitizeInvoiceSubdeskripsi(subdesc),
+    ]),
+  };
 }
 
 export function calculateInvoiceTotals(items: InvoiceLineItem[], diskon = 0) {
@@ -80,7 +165,12 @@ export function extractAccountNumber(detailRekening: string): string {
 }
 
 export function encodeShareableInvoice(payload: ShareableInvoicePayload): string {
-  const json = JSON.stringify(payload);
+  // Keep public share URLs compact by omitting embedded base64 data URLs from query strings
+  const compactPayload: ShareableInvoicePayload =
+    payload.cp && payload.cp.startsWith('data:')
+      ? { ...payload, cp: undefined }
+      : payload;
+  const json = JSON.stringify(compactPayload);
   const bytes = new TextEncoder().encode(json);
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {
@@ -111,8 +201,9 @@ export function decodeShareableInvoice(encoded: string): ShareableInvoicePayload
       sw: parsed.sw || '',
       sr: parsed.sr || 'Bank Jago: 505976989691 (a.n. Firdausi)',
       cn: parsed.cn || 'Klien',
-      cb: parsed.cb || undefined,
+      cb: sanitizeClientBrand(parsed.cb),
       cw: parsed.cw || undefined,
+      cp: typeof parsed.cp === 'string' && parsed.cp.trim() ? parsed.cp.trim() : undefined,
       t: parsed.t || 'Tagihan Layanan Kreatif',
       i: parsed.i || new Date().toISOString().slice(0, 10),
       d: parsed.d || new Date().toISOString().slice(0, 10),
@@ -124,7 +215,7 @@ export function decodeShareableInvoice(encoded: string): ShareableInvoicePayload
         String(row[0] ?? 'Layanan'),
         Number(row[1] ?? 1),
         Number(row[2] ?? 0),
-        row[3] ? String(row[3]) : undefined,
+        row[3] ? sanitizeInvoiceSubdeskripsi(String(row[3])) : undefined,
       ]),
     };
   } catch {
@@ -142,7 +233,8 @@ export function buildPublicInvoiceUrl(payload: ShareableInvoicePayload): string 
 
 export function buildPayloadFromInvoiceRecord(
   invoice: InvoiceRecord,
-  studio: StudioProfile
+  studio: StudioProfile,
+  clientPhotoUrl?: string
 ): ShareableInvoicePayload {
   return {
     n: invoice.id,
@@ -151,8 +243,9 @@ export function buildPayloadFromInvoiceRecord(
     sw: studio.whatsappEditor,
     sr: studio.detailRekening,
     cn: invoice.klienNama,
-    cb: invoice.klienBrand || undefined,
+    cb: sanitizeClientBrand(invoice.klienBrand),
     cw: invoice.klienWhatsapp || undefined,
+    cp: clientPhotoUrl?.trim() || undefined,
     t: invoice.judul,
     i: invoice.tanggalTerbit,
     d: invoice.jatuhTempo,
@@ -164,7 +257,7 @@ export function buildPayloadFromInvoiceRecord(
       item.deskripsi,
       item.qty,
       item.hargaSatuan,
-      item.subdeskripsi || undefined,
+      sanitizeInvoiceSubdeskripsi(item.subdeskripsi),
     ]),
   };
 }
@@ -184,6 +277,11 @@ export function buildPayloadFromProject(
         ? 'termin'
         : 'one-time');
 
+  const cleanVendor = sanitizeClientBrand(project.namaVendor);
+  const vendorPrefix = cleanVendor ? `${cleanVendor} · ` : '';
+  const cleanClientBrand = sanitizeClientBrand(client?.namaTravel);
+  const clientPhoto = client?.photoUrl?.trim() || undefined;
+
   if (mode === 'retainer' && project.retainer) {
     const entry =
       project.retainer.riwayatTagihan.find((r) => r.id === target?.itemId) ||
@@ -200,8 +298,9 @@ export function buildPayloadFromProject(
         sw: studio.whatsappEditor,
         sr: studio.detailRekening,
         cn: client?.nama || 'Klien',
-        cb: client?.namaTravel || undefined,
+        cb: cleanClientBrand,
         cw: client?.whatsapp || undefined,
+        cp: clientPhoto,
         t: `${project.judulProyek} - Periode ${entry.periode}`,
         i: entry.tanggalBayar || entry.jatuhTempo,
         d: entry.jatuhTempo,
@@ -213,7 +312,7 @@ export function buildPayloadFromProject(
             `Retainer Bulanan - Periode ${entry.periode}`,
             1,
             entry.nominal,
-            `${project.kategoriVideo} · Kuota ${project.retainer.kuotaVideoBulanan} / Bulan (${formatProjectSpecLabel(project)})`,
+            `${vendorPrefix}${project.kategoriVideo} · Kuota ${project.retainer.kuotaVideoBulanan} / Bulan (${formatProjectSpecLabel(project)})`,
           ],
         ],
       };
@@ -234,8 +333,9 @@ export function buildPayloadFromProject(
         sw: studio.whatsappEditor,
         sr: studio.detailRekening,
         cn: client?.nama || 'Klien',
-        cb: client?.namaTravel || undefined,
+        cb: cleanClientBrand,
         cw: client?.whatsapp || undefined,
+        cp: clientPhoto,
         t: `${project.judulProyek} - ${entry.namaTermin}`,
         i: entry.tanggalBayar || entry.jatuhTempo,
         d: entry.jatuhTempo,
@@ -247,7 +347,7 @@ export function buildPayloadFromProject(
             entry.namaTermin,
             1,
             entry.nominal,
-            `Termin ${idx + 1} dari ${project.kontrak.daftarTermin.length} · Kontrak ${project.kontrak.durasiKontrakBulan} Bulan (${project.kategoriVideo})`,
+            `${vendorPrefix}Termin ${idx + 1} dari ${project.kontrak.daftarTermin.length} · Kontrak ${project.kontrak.durasiKontrakBulan} Bulan (${project.kategoriVideo})`,
           ],
         ],
       };
@@ -261,7 +361,7 @@ export function buildPayloadFromProject(
       pkg?.nama || project.namaPaketSnapshot || project.judulProyek,
       1,
       f.hargaDasar,
-      `${project.kategoriVideo} · ${formatProjectSpecLabel(project)} · Kuota Revisi ${project.kuotaRevisi}x`,
+      `${vendorPrefix}${project.kategoriVideo} · ${formatProjectSpecLabel(project)} · Kuota Revisi ${project.kuotaRevisi}x`,
     ],
     ...f.addons.map(
       (addon): [string, number, number, string?] => [
@@ -282,8 +382,9 @@ export function buildPayloadFromProject(
     sw: studio.whatsappEditor,
     sr: studio.detailRekening,
     cn: client?.nama || 'Klien',
-    cb: client?.namaTravel || undefined,
+    cb: cleanClientBrand,
     cw: client?.whatsapp || undefined,
+    cp: clientPhoto,
     t: project.judulProyek,
     i: project.tanggalOrder,
     d: project.deadline,

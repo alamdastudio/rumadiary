@@ -27,7 +27,7 @@ interface SendInvoiceModalProps {
 }
 
 export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalProps) {
-  const { showToast } = useApp();
+  const { settings, showToast } = useApp();
   const [message, setMessage] = useState('');
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [downloadedPdf, setDownloadedPdf] = useState(false);
@@ -44,8 +44,8 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
   const { total } = calculatePayloadTotals(payload);
   const pdfFilename = getInvoicePdfFilename(payload);
 
-  const handleDownloadPdf = () => {
-    const file = downloadInvoicePdf(payload);
+  const handleDownloadPdf = async () => {
+    const file = await downloadInvoicePdf(payload, settings.accentColor);
     setDownloadedPdf(true);
     showToast(`${file} berhasil diunduh.`, 'success');
   };

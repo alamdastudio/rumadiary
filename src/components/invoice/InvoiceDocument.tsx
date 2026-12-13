@@ -1,28 +1,50 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatDateID, formatIDR, formatWhatsAppDisplay } from '../../utils/format';
 import {
   calculatePayloadTotals,
   extractAccountNumber,
+  sanitizeShareablePayload,
   type ShareableInvoicePayload,
 } from '../../utils/invoiceShare';
+import { deriveAccentPalette } from '../../utils/themeAccent';
 import { BrandLogo } from '../ui/BrandLogo';
 
 interface InvoiceDocumentProps {
   payload: ShareableInvoicePayload;
+  accentColor?: string;
   showCopyAccount?: boolean;
 }
 
 export function InvoiceDocument({
   payload,
+  accentColor,
   showCopyAccount = true,
 }: InvoiceDocumentProps) {
-  const { settings } = useApp();
+  const { settings, clients } = useApp();
   const [copiedAcc, setCopiedAcc] = useState(false);
-  const { subtotal, diskon, total, sisa } = calculatePayloadTotals(payload);
-  const accountNumber = extractAccountNumber(payload.sr);
-  const isPaid = payload.s === 1;
+  const [photoFailed, setPhotoFailed] = useState(false);
+
+  const cleanPayload = useMemo(() => sanitizeShareablePayload(payload), [payload]);
+  const clientPhoto = useMemo(() => {
+    if (cleanPayload.cp) return cleanPayload.cp;
+    const matched = clients.find(
+      (c) => c.nama.trim().toLowerCase() === cleanPayload.cn.trim().toLowerCase()
+    );
+    return matched?.photoUrl?.trim() || undefined;
+  }, [cleanPayload.cp, cleanPayload.cn, clients]);
+
+  useEffect(() => {
+    setPhotoFailed(false);
+  }, [clientPhoto]);
+  const activeAccent = accentColor || settings.accentColor;
+  const palette = useMemo(() => deriveAccentPalette(activeAccent), [activeAccent]);
+
+  const { subtotal, diskon, total } = calculatePayloadTotals(cleanPayload);
+  const accountNumber = extractAccountNumber(cleanPayload.sr);
+  const isPaid = cleanPayload.s === 1;
+  const brandPrimary = palette.btnLight;
 
   const handleCopyAccount = async () => {
     try {
@@ -35,213 +57,309 @@ export function InvoiceDocument({
   };
 
   return (
-    <article className="print-only-container bg-white text-[#1D1D1F] rounded-[24px] border border-black/[0.08] shadow-[0_6px_28px_-6px_rgba(15,23,42,0.14)] overflow-hidden max-w-2xl mx-auto">
-      <div className="h-1.5 bg-[var(--accent-emerald)]" />
+    <article className="print-only-container bg-white text-[#1D1D1F] rounded-[18px] print:rounded-none border border-black/[0.09] print:border-0 shadow-[0_14px_40px_-14px_rgba(15,23,42,0.18)] print:shadow-none overflow-hidden w-full max-w-[794px] mx-auto flex flex-col sm:min-h-[1060px] print:min-h-[275mm]">
+      {/* Top Signature Brand Accent Strip */}
+      <div className="h-2.5 shrink-0" style={{ backgroundColor: brandPrimary }} />
 
-      <div className="p-5 sm:p-9 space-y-6 sm:space-y-7">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 sm:pb-6 border-b border-black/[0.07]">
-          <div className="flex items-start gap-3.5">
+      {/* Full A4 Editorial Canvas */}
+      <div className="flex-1 flex flex-col p-6 sm:px-12 sm:py-11 print:px-10 print:py-9">
+        {/* 1. Header: Official Studio Emblem + INVOICE Wordmark */}
+        <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 pb-7 border-b border-[#E5E5EA]">
+          <div className="flex items-start gap-4">
             <BrandLogo
-              size={44}
-              accentColor={settings.accentColor}
-              title={payload.sn}
-              className="h-11 w-11 rounded-xl shadow-sm"
+              size={58}
+              accentColor={activeAccent}
+              title={cleanPayload.sn}
+              className="h-[54px] w-[54px] sm:h-[58px] sm:w-[58px] rounded-[14px] shadow-sm"
             />
-            <div>
-              <h1 className="text-[19px] font-bold tracking-tight text-[#1D1D1F]">
-                {payload.sn}
+            <div className="min-w-0">
+              <h1 className="text-[21px] sm:text-[23px] font-bold tracking-[-0.025em] text-[#1D1D1F] leading-tight">
+                {cleanPayload.sn}
               </h1>
-              <p className="text-xs text-[#515154] mt-0.5 max-w-xs">
-                {payload.st}
+              <p className="text-[13px] sm:text-[13.5px] text-[#515154] mt-1 leading-snug max-w-[300px]">
+                {cleanPayload.st}
               </p>
-              {payload.sw && (
-                <p className="text-xs text-[#636366] mt-1 tabular-nums">
-                  WhatsApp: {formatWhatsAppDisplay(payload.sw)}
+              {cleanPayload.sw && (
+                <p className="text-[12.5px] sm:text-[13px] text-[#515154] mt-1 tabular-nums">
+                  WhatsApp: {formatWhatsAppDisplay(cleanPayload.sw)}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="sm:text-right">
-            <div className="text-xs font-semibold uppercase tracking-[0.06em] text-[#636366]">
-              Invoice Tagihan
+          <div className="sm:text-right shrink-0">
+            <div
+              className="text-[24px] sm:text-[28px] font-bold tracking-[0.04em] leading-none"
+              style={{ color: brandPrimary }}
+            >
+              INVOICE
             </div>
-            <div className="text-[16px] font-bold text-[#1D1D1F] tabular-nums mt-0.5">
-              {payload.n}
+            <div className="text-[15px] sm:text-[16px] font-bold text-[#1D1D1F] tabular-nums mt-2">
+              {cleanPayload.n}
             </div>
-            <div className="text-xs text-[#515154] tabular-nums mt-1">
-              Terbit: {formatDateID(payload.i)}
+            <div className="text-[13px] text-[#515154] tabular-nums mt-1">
+              Terbit: {formatDateID(cleanPayload.i)}
             </div>
-            <div className="mt-2.5 inline-block">
-              <span
-                className={`inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold tracking-[0.04em] ${
-                  isPaid
-                    ? 'border-emerald-700/60 text-emerald-800 bg-emerald-50'
-                    : 'border-amber-600/60 text-[#9A3412] bg-amber-50'
-                }`}
-              >
-                {isPaid ? 'LUNAS' : 'MENUNGGU PEMBAYARAN'}
-              </span>
-            </div>
+            {isPaid && (
+              <div className="mt-2.5 inline-block">
+                <span className="inline-flex items-center px-3.5 py-1 rounded-[8px] border border-emerald-700/50 text-emerald-800 bg-emerald-50 text-xs font-bold tracking-[0.06em]">
+                  LUNAS
+                </span>
+              </div>
+            )}
           </div>
-        </div>
+        </header>
 
-        {/* Client & Service Info */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 text-[13px]">
+        {/* 2. Client & Billing Metadata */}
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 py-7">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.04em] text-[#636366] mb-1">
+            <div className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#636366] mb-2">
               Ditagihkan Kepada
             </div>
-            <div className="font-semibold text-[#1D1D1F] text-[15px]">
-              {payload.cn}
-            </div>
-            {payload.cb && (
-              <div className="text-[#515154] mt-0.5">{payload.cb}</div>
-            )}
-            {payload.cw && (
-              <div className="text-[#636366] text-xs mt-1 tabular-nums">
-                {formatWhatsAppDisplay(payload.cw)}
+            <div className="flex items-center gap-3.5">
+              {clientPhoto && !photoFailed && (
+                <div className="h-12 w-12 sm:h-[52px] sm:w-[52px] rounded-full overflow-hidden border border-[#E5E5EA] bg-[#FAF8F6] shrink-0 shadow-[0_1px_3px_rgba(15,23,42,0.08)]">
+                  <img
+                    src={clientPhoto}
+                    alt={`Foto profil ${cleanPayload.cn}`}
+                    width={52}
+                    height={52}
+                    onError={() => setPhotoFailed(true)}
+                    className="h-full w-full object-cover block"
+                  />
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="text-[18px] sm:text-[19px] font-bold tracking-[-0.015em] text-[#1D1D1F] leading-snug">
+                  {cleanPayload.cn}
+                </div>
+                {cleanPayload.cb && (
+                  <div className="text-[14px] font-medium text-[#515154] mt-0.5">
+                    {cleanPayload.cb}
+                  </div>
+                )}
+                {cleanPayload.cw && (
+                  <div className="text-[13px] text-[#515154] mt-0.5 tabular-nums">
+                    {formatWhatsAppDisplay(cleanPayload.cw)}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
 
           <div className="sm:text-right">
-            <div className="text-xs font-semibold uppercase tracking-[0.04em] text-[#636366] mb-1">
-              Perihal Tagihan
+            <div className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#636366] mb-2">
+              Detail Tagihan
             </div>
-            <div className="font-semibold text-[#1D1D1F]">{payload.t}</div>
-            <div className="text-[#515154] text-xs mt-1 tabular-nums">
+            <div className="text-[15px] sm:text-[16px] font-semibold text-[#1D1D1F] leading-snug">
+              {cleanPayload.t}
+            </div>
+            <div className="text-[13.5px] text-[#515154] mt-1.5 tabular-nums">
               Jatuh Tempo:{' '}
-              <strong className="text-[#1D1D1F]">{formatDateID(payload.d)}</strong>
+              <strong className="font-semibold text-[#1D1D1F]">
+                {formatDateID(cleanPayload.d)}
+              </strong>
             </div>
-            {isPaid && payload.p && (
-              <div className="text-emerald-800 text-xs mt-0.5 tabular-nums font-medium">
-                Dibayar pada {formatDateID(payload.p)}
+            {isPaid && cleanPayload.p && (
+              <div className="text-[13px] text-emerald-800 mt-1 tabular-nums font-semibold">
+                Dibayar pada {formatDateID(cleanPayload.p)}
               </div>
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Itemized Table */}
-        <div className="rounded-2xl border border-black/[0.08] overflow-hidden">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-[#F5F5F7] border-b border-black/[0.08] text-xs font-semibold uppercase tracking-[0.03em] text-[#515154]">
-                <th className="py-2.5 px-3.5 sm:px-4">Deskripsi Layanan</th>
-                <th className="py-2.5 px-2 sm:px-3 text-center">Qty</th>
-                <th className="py-2.5 px-3.5 sm:px-4 text-right">Jumlah</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/[0.06] text-[13px]">
-              {payload.it.map(([desc, qty, price, subdesc], idx) => (
-                <tr key={`${desc}-${idx}`}>
-                  <td className="py-3.5 px-3.5 sm:px-4">
-                    <div className="font-medium text-[#1D1D1F]">{desc}</div>
-                    {subdesc && (
-                      <div className="text-xs text-[#636366] mt-0.5">{subdesc}</div>
-                    )}
-                    {qty > 1 && (
-                      <div className="text-xs text-[#636366] mt-0.5 tabular-nums">
-                        {formatIDR(price)} × {qty}
-                      </div>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-2 sm:px-3 text-center text-[#515154] tabular-nums">
-                    {qty}
-                  </td>
-                  <td className="py-3.5 px-3.5 sm:px-4 text-right font-semibold text-[#1D1D1F] tabular-nums whitespace-nowrap">
-                    {formatIDR(qty * price)}
-                  </td>
+        {/* 3. Itemized Service Table (Unified 4-Column A4 Layout Matching PDF 1:1) */}
+        <section>
+          {/* Desktop / Tablet / Print 4-Column Table */}
+          <div className="hidden sm:block print:block rounded-[12px] border border-[#E5E5EA] overflow-hidden">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  className="text-white text-[12px] font-bold uppercase tracking-[0.06em]"
+                  style={{ backgroundColor: brandPrimary }}
+                >
+                  <th className="py-3.5 px-4">Deskripsi Layanan</th>
+                  <th className="py-3.5 px-2 text-center w-[68px]">Qty</th>
+                  <th className="py-3.5 px-3 text-right w-[138px]">Harga</th>
+                  <th className="py-3.5 px-4 text-right w-[144px]">Jumlah</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-[#E5E5EA]">
+                {cleanPayload.it.map(([desc, qty, price, subdesc], idx) => (
+                  <tr
+                    key={`${desc}-${idx}`}
+                    className={idx % 2 === 1 ? 'bg-[#FAF9F7]' : 'bg-white'}
+                  >
+                    <td className="py-4 px-4 align-top">
+                      <div className="text-[14.5px] font-semibold text-[#1D1D1F] leading-snug">
+                        {desc}
+                      </div>
+                      {subdesc && (
+                        <div className="text-[12.5px] text-[#515154] mt-1 leading-relaxed">
+                          {subdesc}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-4 px-2 text-center align-top text-[14px] text-[#515154] tabular-nums">
+                      {qty}
+                    </td>
+                    <td className="py-4 px-3 text-right align-top text-[14px] text-[#515154] tabular-nums whitespace-nowrap">
+                      {formatIDR(price)}
+                    </td>
+                    <td className="py-4 px-4 text-right align-top text-[14.5px] font-bold text-[#1D1D1F] tabular-nums whitespace-nowrap">
+                      {formatIDR(qty * price)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-        {/* Totals */}
-        <div className="flex justify-end">
-          <div className="w-full sm:w-80 space-y-2 text-[13px]">
-            <div className="flex items-center justify-between text-[#515154]">
+          {/* Mobile Stacked Reflow (< 640px, never overflows horizontally) */}
+          <div className="sm:hidden print:hidden rounded-[12px] border border-[#E5E5EA] overflow-hidden">
+            <div
+              className="px-4 py-3 text-white text-[12px] font-bold uppercase tracking-[0.06em] flex items-center justify-between"
+              style={{ backgroundColor: brandPrimary }}
+            >
+              <span>Deskripsi Layanan</span>
+              <span>Jumlah</span>
+            </div>
+            <div className="divide-y divide-[#E5E5EA]">
+              {cleanPayload.it.map(([desc, qty, price, subdesc], idx) => (
+                <div
+                  key={`${desc}-${idx}`}
+                  className={`p-4 space-y-1.5 ${
+                    idx % 2 === 1 ? 'bg-[#FAF9F7]' : 'bg-white'
+                  }`}
+                >
+                  <div className="text-[14.5px] font-semibold text-[#1D1D1F] leading-snug">
+                    {desc}
+                  </div>
+                  {subdesc && (
+                    <div className="text-[12.5px] text-[#515154] leading-relaxed">
+                      {subdesc}
+                    </div>
+                  )}
+                  <div className="pt-1 flex items-center justify-between gap-2 text-[13.5px] tabular-nums">
+                    <span className="text-[#515154]">
+                      {qty} × {formatIDR(price)}
+                    </span>
+                    <span className="font-bold text-[#1D1D1F]">
+                      {formatIDR(qty * price)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Totals Summary (Aligned on exact Jumlah right axis) */}
+        <section className="mt-7 flex justify-end">
+          <div className="w-full sm:w-[348px] space-y-2.5">
+            <div className="flex items-center justify-between text-[14px] text-[#515154] px-4">
               <span>Subtotal</span>
-              <span className="tabular-nums font-medium text-[#1D1D1F]">
+              <span className="tabular-nums font-semibold text-[#1D1D1F]">
                 {formatIDR(subtotal)}
               </span>
             </div>
+
             {diskon > 0 && (
-              <div className="flex items-center justify-between text-[#515154]">
+              <div className="flex items-center justify-between text-[14px] text-[#515154] px-4">
                 <span>Diskon</span>
-                <span className="tabular-nums font-medium text-emerald-800">
+                <span className="tabular-nums font-semibold text-emerald-800">
                   -{formatIDR(diskon)}
                 </span>
               </div>
             )}
-            <div className="flex items-center justify-between pt-2 border-t border-black/[0.08] text-[15px]">
-              <span className="font-semibold text-[#1D1D1F]">Total Tagihan</span>
-              <span className="font-bold text-[#1D1D1F] tabular-nums">
+
+            <div
+              className={`rounded-[12px] px-4 py-3.5 border flex items-center justify-between gap-3 ${
+                isPaid
+                  ? 'bg-emerald-50/90 border-emerald-700/25'
+                  : 'bg-[#FAF7F5] border-[#E5DDD8]'
+              }`}
+            >
+              <span className="text-[13.5px] font-bold uppercase tracking-[0.04em] text-[#1D1D1F]">
+                {isPaid ? 'Total Dibayar' : 'Total Tagihan'}
+              </span>
+              <span
+                className="text-[19px] sm:text-[20px] font-bold tabular-nums whitespace-nowrap"
+                style={{ color: isPaid ? '#065F46' : brandPrimary }}
+              >
                 {formatIDR(total)}
               </span>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-black/[0.08] text-[15px]">
-              <span className="font-semibold text-[#1D1D1F]">Sisa Tagihan</span>
-              <span
-                className={`font-bold tabular-nums ${
-                  sisa === 0 ? 'text-emerald-800' : 'text-[#9A3412]'
-                }`}
-              >
-                {formatIDR(sisa)}
-              </span>
-            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Optional Note */}
-        {payload.note && (
-          <div className="rounded-2xl bg-[#FAFAFC] border border-black/[0.06] px-4 py-3 text-xs text-[#515154] leading-relaxed whitespace-pre-line">
-            <span className="font-semibold text-[#1D1D1F] block mb-1">Catatan:</span>
-            {payload.note}
-          </div>
+        {/* 5. Optional Notes */}
+        {cleanPayload.note && cleanPayload.note.trim() && (
+          <section className="mt-6 rounded-[12px] bg-[#FAF9F7] border border-[#E5E5EA] px-4 py-3.5 text-[13px] text-[#3F3F46] leading-relaxed whitespace-pre-line">
+            <span className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#636366] block mb-1">
+              Catatan
+            </span>
+            {cleanPayload.note}
+          </section>
         )}
 
-        {/* Payment Instruction Box */}
-        <div className="rounded-2xl bg-[#F5F5F7] border border-black/[0.06] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-[0.04em] text-[#636366]">
-              Transfer Pembayaran ke Rekening
-            </div>
-            <div className="text-[14px] sm:text-[15px] font-bold text-[#1D1D1F] mt-1 tabular-nums">
-              {payload.sr}
-            </div>
-            <div className="text-xs text-[#515154] mt-1">
-              Sertakan no. invoice <strong className="text-[#1D1D1F]">{payload.n}</strong> saat konfirmasi transfer.
+        {/* 6. Bottom-Anchored Full A4 Payment & Closing Zone */}
+        <footer className="mt-8 sm:mt-auto sm:pt-10 print:mt-auto print:pt-8 space-y-5">
+          <div className="relative rounded-[12px] bg-[#FAF8F6] border border-[#E5E5EA] overflow-hidden">
+            <div
+              className="absolute top-3.5 bottom-3.5 left-3.5 w-1 rounded-full"
+              style={{ backgroundColor: brandPrimary }}
+            />
+            <div className="pl-8 pr-5 py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#636366]">
+                  Informasi Pembayaran
+                </div>
+                <div
+                  className="text-[16px] sm:text-[17px] font-bold mt-1 tabular-nums leading-snug"
+                  style={{ color: brandPrimary }}
+                >
+                  {cleanPayload.sr}
+                </div>
+                <div className="text-[13px] text-[#515154] mt-1 leading-snug">
+                  Sertakan nomor invoice{' '}
+                  <strong className="font-semibold text-[#1D1D1F]">
+                    {cleanPayload.n}
+                  </strong>{' '}
+                  saat konfirmasi transfer.
+                </div>
+              </div>
+
+              {showCopyAccount && !isPaid && (
+                <button
+                  type="button"
+                  onClick={handleCopyAccount}
+                  className="no-print inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-[10px] liquid-btn-primary text-xs font-semibold transition cursor-pointer shrink-0"
+                >
+                  {copiedAcc ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" strokeWidth={2.3} />
+                      <span>Tersalin ({accountNumber})</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" strokeWidth={2} />
+                      <span>Salin No. Rek</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
           </div>
 
-          {showCopyAccount && !isPaid && (
-            <button
-              type="button"
-              onClick={handleCopyAccount}
-              className="no-print inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[44px] sm:min-h-0 rounded-[10px] liquid-btn-primary text-xs font-semibold transition cursor-pointer shrink-0"
-            >
-              {copiedAcc ? (
-                <>
-                  <Check className="w-3.5 h-3.5" strokeWidth={2.3} />
-                  <span>Tersalin ({accountNumber})</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Salin No. Rek</span>
-                </>
-              )}
-            </button>
-          )}
-        </div>
-
-        <div className="text-center text-xs text-[#636366] pt-1">
-          Terima kasih atas kepercayaan Anda bekerja sama bersama {payload.sn}.
-        </div>
+          <div className="pt-4 border-t border-[#E5E5EA] text-center text-[12.5px] text-[#515154]">
+            Terima kasih atas kepercayaan Anda bekerja sama bersama {cleanPayload.sn}.
+          </div>
+        </footer>
       </div>
+
+      {/* Bottom Framing Brand Accent Strip */}
+      <div className="h-1.5 shrink-0" style={{ backgroundColor: brandPrimary }} />
     </article>
   );
 }

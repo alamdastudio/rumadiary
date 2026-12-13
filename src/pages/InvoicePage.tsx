@@ -75,10 +75,10 @@ export function InvoicePage() {
     <div className="relative min-h-[100dvh] py-6 px-4 sm:px-6">
       <LiquidBackdrop />
 
-      <div className="no-print max-w-2xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="no-print max-w-[794px] mx-auto mb-5 flex flex-wrap items-center justify-between gap-2.5">
         <Link
           to={`/projects/${project.id}`}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
+          className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
         >
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span>Kembali</span>
@@ -87,7 +87,7 @@ export function InvoicePage() {
           <button
             type="button"
             onClick={handleCopyDraft}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full liquid-btn-glass text-xs font-semibold cursor-pointer"
+            className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
           >
             {copiedDraft ? (
               <Check className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2.2} />
@@ -98,8 +98,8 @@ export function InvoicePage() {
           </button>
           <button
             type="button"
-            onClick={() => downloadInvoicePdf(sharePayload)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full liquid-btn-primary text-xs font-semibold cursor-pointer"
+            onClick={() => void downloadInvoicePdf(sharePayload, settings.accentColor)}
+            className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] liquid-btn-primary text-xs font-semibold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" strokeWidth={2} />
             <span>Unduh PDF</span>
@@ -107,7 +107,7 @@ export function InvoicePage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full liquid-btn-glass text-xs font-semibold cursor-pointer"
+            className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>Cetak</span>

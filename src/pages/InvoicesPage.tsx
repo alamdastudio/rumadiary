@@ -35,6 +35,8 @@ import {
   buildPayloadFromInvoiceRecord,
   calculateInvoiceTotals,
   extractAccountNumber,
+  sanitizeClientBrand,
+  sanitizeInvoiceSubdeskripsi,
   type ShareableInvoicePayload,
 } from '../utils/invoiceShare';
 import { downloadInvoicePdf } from '../utils/pdfGenerator';
@@ -76,13 +78,28 @@ export function InvoicesPage() {
     setFormOpen(true);
   };
 
-  const openDraftModal = (inv: InvoiceRecord) => {
-    setDraftPayload(buildPayloadFromInvoiceRecord(inv, settings.studio));
+  const resolveClientPhoto = (inv: InvoiceRecord): string | undefined => {
+    const matched = clients.find(
+      (c) =>
+        (inv.clientId && c.id === inv.clientId) ||
+        c.nama.trim().toLowerCase() === inv.klienNama.trim().toLowerCase()
+    );
+    return matched?.photoUrl?.trim() || undefined;
   };
 
-  const handleDownloadPdf = (inv: InvoiceRecord) => {
-    const payload = buildPayloadFromInvoiceRecord(inv, settings.studio);
-    const filename = downloadInvoicePdf(payload);
+  const openDraftModal = (inv: InvoiceRecord) => {
+    setDraftPayload(
+      buildPayloadFromInvoiceRecord(inv, settings.studio, resolveClientPhoto(inv))
+    );
+  };
+
+  const handleDownloadPdf = async (inv: InvoiceRecord) => {
+    const payload = buildPayloadFromInvoiceRecord(
+      inv,
+      settings.studio,
+      resolveClientPhoto(inv)
+    );
+    const filename = await downloadInvoicePdf(payload, settings.accentColor);
     showToast(`${filename} berhasil diunduh.`, 'success');
   };
 
@@ -194,7 +211,11 @@ export function InvoicesPage() {
   }, [inProgressQueues, activeUnpaidClientIds, search]);
 
   const previewPayload = previewInvoice
-    ? buildPayloadFromInvoiceRecord(previewInvoice, settings.studio)
+    ? buildPayloadFromInvoiceRecord(
+        previewInvoice,
+        settings.studio,
+        resolveClientPhoto(previewInvoice)
+      )
     : null;
 
   const renderInvoiceCard = (inv: InvoiceRecord) => {
@@ -206,6 +227,7 @@ export function InvoicesPage() {
     const clientQueue =
       !isPaid && inv.clientId ? inProgressByClientId.get(inv.clientId) : undefined;
     const projectCount = inv.projectIds?.length ?? (inv.projectId ? 1 : 0);
+    const cleanBrand = sanitizeClientBrand(inv.klienBrand);
     const linkedClient = clients.find(
       (c) =>
         (inv.clientId && c.id === inv.clientId) ||
@@ -231,9 +253,9 @@ export function InvoicesPage() {
                 <h3 className="text-[16px] sm:text-[18px] font-bold tracking-tight text-[var(--label-primary)] leading-snug break-words">
                   {inv.klienNama}
                 </h3>
-                {inv.klienBrand && (
+                {cleanBrand && (
                   <span className="text-xs font-medium text-[var(--label-secondary)] break-words">
-                    · {inv.klienBrand}
+                    · {cleanBrand}
                   </span>
                 )}
               </div>
@@ -284,35 +306,38 @@ export function InvoicesPage() {
 
         {/* Inline Breakdown of Projects Included in This Invoice */}
         <div className="rounded-xl bg-[var(--surface-secondary)] border border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)] overflow-hidden">
-          {inv.items.map((item) => (
-            <div
-              key={item.id}
-              className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[13px]"
-            >
-              <div className="flex items-start gap-2.5 min-w-0">
-                <span
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0"
-                >
-                  <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                </span>
-                <div className="min-w-0">
-                  <div className="font-semibold text-[var(--label-primary)] leading-snug line-clamp-2 sm:truncate">
-                    {item.deskripsi}
-                    {item.qty > 1 ? ` (×${item.qty})` : ''}
-                  </div>
-                  {item.subdeskripsi && (
-                    <div className="text-xs text-[var(--label-tertiary)] leading-snug line-clamp-2 sm:truncate mt-0.5">
-                      {item.subdeskripsi}
+          {inv.items.map((item) => {
+            const cleanSub = sanitizeInvoiceSubdeskripsi(item.subdeskripsi);
+            return (
+              <div
+                key={item.id}
+                className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[13px]"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 rounded-full bg-accent-soft text-accent flex items-center justify-center shrink-0"
+                  >
+                    <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[var(--label-primary)] leading-snug line-clamp-2 sm:truncate">
+                      {item.deskripsi}
+                      {item.qty > 1 ? ` (×${item.qty})` : ''}
                     </div>
-                  )}
+                    {cleanSub && (
+                      <div className="text-xs text-[var(--label-tertiary)] leading-snug line-clamp-2 sm:truncate mt-0.5">
+                        {cleanSub}
+                      </div>
+                    )}
+                  </div>
                 </div>
+                <span className="font-semibold text-[var(--label-primary)] tabular-nums shrink-0">
+                  {formatIDR(item.qty * item.hargaSatuan)}
+                </span>
               </div>
-              <span className="font-semibold text-[var(--label-primary)] tabular-nums shrink-0">
-                {formatIDR(item.qty * item.hargaSatuan)}
-              </span>
-            </div>
-          ))}
+            );
+          })}
           {diskon > 0 && (
             <div className="px-3.5 py-2 flex items-center justify-between gap-3 text-xs bg-accent-soft">
               <span className="text-[var(--label-secondary)] font-medium">
@@ -690,7 +715,13 @@ export function InvoicesPage() {
           setFormOpen(false);
           setEditingInvoice(null);
           if (openDraftAfter) {
-            setDraftPayload(buildPayloadFromInvoiceRecord(saved, settings.studio));
+            setDraftPayload(
+              buildPayloadFromInvoiceRecord(
+                saved,
+                settings.studio,
+                resolveClientPhoto(saved)
+              )
+            );
           }
         }}
       />
@@ -700,9 +731,9 @@ export function InvoicesPage() {
         open={Boolean(previewPayload)}
         onClose={() => setPreviewInvoice(null)}
         variant="modal"
-        maxWidthClass="max-w-3xl"
+        maxWidthClass="max-w-4xl"
         title={previewInvoice ? `Pratinjau ${previewInvoice.id}` : 'Pratinjau Invoice'}
-        subtitle="Unduh file PDF atau salin draft pesan untuk dikirim ke klien"
+        subtitle="Tampilan Full A4 yang identik dengan dokumen PDF unduhan"
         headerActions={
           previewInvoice && (
             <div className="flex items-center gap-1.5">
@@ -739,7 +770,12 @@ export function InvoicesPage() {
           )
         }
       >
-        {previewPayload && <InvoiceDocument payload={previewPayload} />}
+        {previewPayload && (
+          <InvoiceDocument
+            payload={previewPayload}
+            accentColor={settings.accentColor}
+          />
+        )}
       </SheetModal>
 
       {/* PDF Download & Draft Copy Message Modal */}

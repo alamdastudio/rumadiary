@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { getProjectBillingOverview } from './finance';
 import { formatIDR, generateNextId, getTodayISO } from './format';
+import { sanitizeClientBrand } from './invoiceShare';
 import { formatProjectSpecLabel } from './projectSpecs';
 
 /**
@@ -117,10 +118,9 @@ export function getUnpaidProjectsGroupedByClient(
       );
 
       if (unpaidEntries.length > 0) {
+        const cleanVendor = sanitizeClientBrand(project.namaVendor);
+        const vendorPrefix = cleanVendor ? `${cleanVendor} · ` : '';
         for (const entry of unpaidEntries) {
-          const vendorPrefix = project.namaVendor?.trim()
-            ? `Travel/Vendor: ${project.namaVendor.trim()} · `
-            : '';
           bucket.push({
             key: makeBillableKey(project.id, 'retainer', entry.id),
             projectId: project.id,
@@ -154,6 +154,8 @@ export function getUnpaidProjectsGroupedByClient(
         project.retainer.riwayatTagihan.length === 0 &&
         project.retainer.statusLangganan === 'Aktif'
       ) {
+        const cleanVendor = sanitizeClientBrand(project.namaVendor);
+        const vendorPrefix = cleanVendor ? `${cleanVendor} · ` : '';
         bucket.push({
           key: makeBillableKey(project.id, 'retainer'),
           projectId: project.id,
@@ -174,7 +176,7 @@ export function getUnpaidProjectsGroupedByClient(
             {
               id: `${project.id}-retainer`,
               deskripsi: `${project.judulProyek} (Langganan Bulanan)`,
-              subdeskripsi: `${project.id} · ${project.kategoriVideo}`,
+              subdeskripsi: `${vendorPrefix}${project.id} · ${project.kategoriVideo}`,
               qty: 1,
               hargaSatuan: project.retainer.biayaPerBulan,
             },
@@ -185,6 +187,8 @@ export function getUnpaidProjectsGroupedByClient(
       const unpaidTermins = project.kontrak.daftarTermin.filter(
         (t) => t.status !== 'Lunas'
       );
+      const cleanVendor = sanitizeClientBrand(project.namaVendor);
+      const vendorPrefix = cleanVendor ? `${cleanVendor} · ` : '';
       for (const termin of unpaidTermins) {
         bucket.push({
           key: makeBillableKey(project.id, 'termin', termin.id),
@@ -208,7 +212,7 @@ export function getUnpaidProjectsGroupedByClient(
             {
               id: `${project.id}-${termin.id}`,
               deskripsi: `${project.judulProyek} (${termin.namaTermin})`,
-              subdeskripsi: `${project.id} · Kontrak ${project.kontrak.durasiKontrakBulan} Bulan · ${project.kategoriVideo}`,
+              subdeskripsi: `${vendorPrefix}${project.id} · Kontrak ${project.kontrak.durasiKontrakBulan} Bulan · ${project.kategoriVideo}`,
               qty: 1,
               hargaSatuan: termin.nominal,
             },
@@ -221,9 +225,8 @@ export function getUnpaidProjectsGroupedByClient(
         const f = project.keuangan;
         const pkg = pkgMap.get(project.paketId);
         const baseName = pkg?.nama || project.namaPaketSnapshot || project.kategoriVideo;
-        const vendorPrefix = project.namaVendor?.trim()
-          ? `Travel/Vendor: ${project.namaVendor.trim()} · `
-          : '';
+        const cleanVendor = sanitizeClientBrand(project.namaVendor);
+        const vendorPrefix = cleanVendor ? `${cleanVendor} · ` : '';
         const lineItems: InvoiceLineItem[] = [
           {
             id: `${project.id}-base`,
@@ -486,7 +489,7 @@ export function syncAutoInvoices(
       billingLinks: draft.billingLinks,
       clientId: group.clientId,
       klienNama: group.client.nama,
-      klienBrand: group.client.namaTravel || undefined,
+      klienBrand: sanitizeClientBrand(group.client.namaTravel),
       klienWhatsapp: group.client.whatsapp,
       judul: draft.judul,
       tanggalTerbit: canonical?.tanggalTerbit || today,

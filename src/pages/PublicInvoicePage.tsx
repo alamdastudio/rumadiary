@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import {
   Check,
   Copy,
+  Download,
   MessageCircle,
   Printer,
   SearchX,
@@ -18,6 +19,7 @@ import {
   decodeShareableInvoice,
   extractAccountNumber,
 } from '../utils/invoiceShare';
+import { downloadInvoicePdf } from '../utils/pdfGenerator';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export function PublicInvoicePage() {
@@ -87,13 +89,13 @@ export function PublicInvoicePage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
-        className="max-w-2xl mx-auto space-y-4 sm:space-y-5"
+        className="max-w-[794px] mx-auto space-y-4 sm:space-y-5"
       >
         {/* Top Action Bar for Client */}
-        <div className="no-print liquid-glass-strong rounded-full px-3.5 py-2 flex items-center justify-between gap-2">
+        <div className="no-print liquid-glass-strong rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandLogo
-              size={32}
+              size={34}
               accentColor={settings.accentColor}
               title={payload.sn}
               className="h-8 w-8 rounded-[9px] shadow-sm"
@@ -108,18 +110,33 @@ export function PublicInvoicePage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full liquid-btn-glass text-xs font-semibold cursor-pointer shrink-0"
-          >
-            <Printer className="w-3.5 h-3.5" strokeWidth={1.8} />
-            <span>Simpan PDF</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => void downloadInvoicePdf(payload, settings.accentColor)}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[10px] liquid-btn-primary text-xs font-semibold cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" strokeWidth={2} />
+              <span>Unduh PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              aria-label="Cetak invoice"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span className="hidden sm:inline">Cetak</span>
+            </button>
+          </div>
         </div>
 
-        {/* Crisp Apple Digital Receipt */}
-        <InvoiceDocument payload={payload} showCopyAccount />
+        {/* Crisp Full A4 Editorial Invoice */}
+        <InvoiceDocument
+          payload={payload}
+          accentColor={settings.accentColor}
+          showCopyAccount
+        />
 
         {/* Client Quick Payment Confirmation CTA */}
         {!isPaid && (
