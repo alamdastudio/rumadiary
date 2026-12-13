@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AdminLoginGate } from './components/auth/AdminLoginGate';
 import { AppShell } from './components/layout/AppShell';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { AppProvider } from './context/AppContext';
@@ -25,11 +26,24 @@ export default function App() {
             {/* Public Self-Contained Client Invoice Link (works on any device!) */}
             <Route path="/invoice/view" element={<PublicInvoicePage />} />
 
-            {/* Dedicated Printable Project Invoice Route */}
-            <Route path="/invoice/:id" element={<InvoicePage />} />
+            {/* Dedicated Printable Project Invoice Route (Admin Protected) */}
+            <Route
+              path="/invoice/:id"
+              element={
+                <AdminLoginGate>
+                  <InvoicePage />
+                </AdminLoginGate>
+              }
+            />
 
-            {/* Admin Workspace */}
-            <Route element={<AppShell />}>
+            {/* Admin Workspace (Protected by Apple-style Administrator Login) */}
+            <Route
+              element={
+                <AdminLoginGate>
+                  <AppShell />
+                </AdminLoginGate>
+              }
+            >
               <Route path="/" element={<DashboardPage />} />
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/:id" element={<ProjectDetailPage />} />

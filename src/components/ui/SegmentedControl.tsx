@@ -31,7 +31,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       role="tablist"
-      className={`inline-flex items-center rounded-[11px] bg-[var(--surface-well)] p-1 border border-[var(--border-subtle)] ${
+      className={`inline-flex max-w-full overflow-x-auto no-scrollbar items-center rounded-[11px] bg-[var(--surface-well)] p-1 border border-[var(--border-subtle)] ${
         fullWidth ? 'w-full' : ''
       } ${className}`}
     >

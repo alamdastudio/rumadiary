@@ -219,7 +219,7 @@ export function ClientsPage() {
           <p className="text-[13px] font-medium text-[var(--label-secondary)] tabular-nums">
             {clients.length} klien terdaftar
           </p>
-          <h1 className="text-[30px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
+          <h1 className="text-[26px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
             Klien
           </h1>
         </div>
@@ -227,7 +227,7 @@ export function ClientsPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-primary text-[13px] font-semibold self-start sm:self-auto"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-4 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
         >
           <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
           <span>Tambah Klien</span>
@@ -304,8 +304,8 @@ export function ClientsPage() {
                       photoUrl={client.photoUrl}
                       size="md"
                     />
-                    <div className="min-w-0">
-                      <div className="text-[14px] font-semibold text-[var(--label-primary)] truncate">
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-semibold text-[var(--label-primary)] leading-snug break-words">
                         {client.nama}
                       </div>
                       {client.allVendors.length > 0 && (
@@ -325,7 +325,7 @@ export function ClientsPage() {
                           )}
                         </div>
                       )}
-                      <div className="text-xs text-[var(--label-tertiary)] mt-1 tabular-nums">
+                      <div className="text-xs text-[var(--label-tertiary)] mt-1 tabular-nums leading-relaxed break-words">
                         {client.kategori} · {formatWhatsAppDisplay(client.whatsapp)}
                       </div>
                     </div>

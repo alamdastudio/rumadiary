@@ -150,12 +150,12 @@ export function ProjectsPage() {
           <p className="text-[13px] font-medium text-[var(--label-secondary)] tabular-nums">
             {activeCount} aktif · {projects.length} total proyek & kontrak
           </p>
-          <h1 className="text-[32px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
+          <h1 className="text-[26px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
             Proyek
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
           <SegmentedControl
             layoutId="projects-view-mode"
             value={viewMode}
@@ -177,7 +177,7 @@ export function ProjectsPage() {
           <button
             type="button"
             onClick={openNewProject}
-            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-4 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
           >
             <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
             <span>Tambah Proyek</span>
@@ -187,7 +187,44 @@ export function ProjectsPage() {
 
       {/* Quick Status Scope + Filter Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="overflow-x-auto pb-0.5">
+        {/* Mobile 2x2 Scope Grid (Zero horizontal clipping!) */}
+        <div className="grid grid-cols-2 gap-1.5 sm:hidden" role="tablist" aria-label="Filter status proyek">
+          {(
+            [
+              { value: 'all', label: 'Semua', count: projects.length },
+              { value: 'active', label: 'Aktif', count: activeCount },
+              { value: 'review', label: 'Preview & Revisi', count: reviewCount },
+              { value: 'done', label: 'Selesai', count: doneCount },
+            ] as const
+          ).map((opt) => {
+            const active = quickScope === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setQuickScope(opt.value)}
+                className={`min-h-[42px] px-3 rounded-[10px] inline-flex items-center justify-between gap-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-accent-solid text-white shadow-sm'
+                    : 'liquid-btn-glass text-[var(--label-secondary)]'
+                }`}
+              >
+                <span className="truncate">{opt.label}</span>
+                <span
+                  className={`tabular-nums px-1.5 py-0.5 rounded-full text-[11px] ${
+                    active ? 'bg-white/20 text-white' : 'bg-[var(--surface-well)] text-[var(--label-tertiary)]'
+                  }`}
+                >
+                  {opt.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="hidden sm:block overflow-x-auto pb-0.5">
           <SegmentedControl
             layoutId="projects-status-scope"
             size="sm"
@@ -202,11 +239,11 @@ export function ProjectsPage() {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-[10px] liquid-btn-glass px-3">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-[10px] liquid-btn-glass px-3 w-full sm:w-auto">
             <Tag
               aria-hidden="true"
-              className="w-3.5 h-3.5 text-[var(--label-tertiary)]"
+              className="w-3.5 h-3.5 text-[var(--label-tertiary)] shrink-0"
               strokeWidth={1.75}
             />
             <select
@@ -215,7 +252,7 @@ export function ProjectsPage() {
               onChange={(e) =>
                 setCategoryFilter(e.target.value as VideoCategory | 'ALL')
               }
-              className="bg-transparent min-h-[38px] pl-1.5 pr-1 text-xs font-medium text-[var(--label-primary)]"
+              className="bg-transparent w-full sm:w-auto min-h-[42px] sm:min-h-[38px] pl-1.5 pr-1 text-xs font-medium text-[var(--label-primary)]"
             >
               <option value="ALL">Semua Kategori Layanan</option>
               {VIDEO_CATEGORIES.map((cat) => (
@@ -232,7 +269,7 @@ export function ProjectsPage() {
             onChange={(e) =>
               setSchemeFilter(e.target.value as BillingScheme | 'ALL')
             }
-            className="min-h-[38px] rounded-[10px] liquid-btn-glass px-3 text-xs font-medium text-[var(--label-primary)]"
+            className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] rounded-[10px] liquid-btn-glass px-3 text-xs font-medium text-[var(--label-primary)]"
           >
             <option value="ALL">Semua Billing</option>
             {BILLING_SCHEMES.map((sc) => (
@@ -247,7 +284,7 @@ export function ProjectsPage() {
               aria-label="Filter travel atau vendor"
               value={vendorFilter}
               onChange={(e) => setVendorFilter(e.target.value)}
-              className="min-h-[38px] rounded-[10px] liquid-btn-glass px-3 text-xs font-medium text-[var(--label-primary)]"
+              className="w-full sm:w-auto min-h-[42px] sm:min-h-[38px] rounded-[10px] liquid-btn-glass px-3 text-xs font-medium text-[var(--label-primary)]"
             >
               <option value="ALL">Semua Travel / Vendor</option>
               {availableVendors.map((v) => (

@@ -245,20 +245,38 @@ export function validateAndMigrateSnapshot(parsed: unknown): AppDataSnapshot {
         ? 'cat-mouse'
         : DEFAULT_SETTINGS.cursorStyle;
 
+  const rawPackages = Array.isArray(obj.settings?.packages) ? obj.settings.packages : [];
+  const isLegacyDefaultPackages =
+    rawPackages.length === 0 ||
+    (rawPackages.some((p) => p?.nama === 'Paket Reels / TikTok Highlight') &&
+      rawPackages.some(
+        (p) =>
+          p?.nama === 'Paket Video Cinematic Story' ||
+          p?.nama === 'Paket Bundling Kreatif (Photo + Video + Design)'
+      ) &&
+      !rawPackages.some((p) => /^Tier\s+1\b/i.test(p?.nama || '')));
+
+  const rawAddons = Array.isArray(obj.settings?.addons) ? obj.settings.addons : [];
+  const isLegacyDefaultAddons =
+    rawAddons.length === 0 ||
+    (rawAddons.some(
+      (a) => a?.nama === 'Fast-Track / Express 24 Jam' && a?.tipeHarga === 'percentage'
+    ) &&
+      rawAddons.some((a) => a?.nama === 'Request Subtitle / Teks Khusus') &&
+      !rawAddons.some((a) => /Carousel|Instastory/i.test(a?.nama || '')));
+
   const mergedSettings = {
     theme,
     accentColor,
     cursorStyle,
     wallpaper,
     studio: mergedStudio,
-    packages:
-      Array.isArray(obj.settings?.packages) && obj.settings.packages.length > 0
-        ? obj.settings.packages
-        : structuredClone(DEFAULT_SETTINGS.packages),
-    addons:
-      Array.isArray(obj.settings?.addons) && obj.settings.addons.length > 0
-        ? obj.settings.addons
-        : structuredClone(DEFAULT_SETTINGS.addons),
+    packages: isLegacyDefaultPackages
+      ? structuredClone(DEFAULT_SETTINGS.packages)
+      : rawPackages,
+    addons: isLegacyDefaultAddons
+      ? structuredClone(DEFAULT_SETTINGS.addons)
+      : rawAddons,
     whatsappTemplates: mergeWhatsAppTemplates(obj.settings?.whatsappTemplates),
   };
 

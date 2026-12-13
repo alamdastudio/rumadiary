@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { DEFAULT_ADDONS, DEFAULT_PACKAGES } from '../constants/defaults';
 import {
   isStaleLegacySnapshot,
   storageRepository,
@@ -128,6 +129,7 @@ interface AppContextValue {
   deletePackage: (id: string) => void;
   saveAddon: (addon: Omit<AddonItem, 'id'> & { id?: string }) => void;
   deleteAddon: (id: string) => void;
+  resetCatalogToDefault: () => void;
   updateWhatsAppTemplates: (templates: WhatsAppTemplate[]) => void;
 
   // Data Backup & Restore
@@ -930,6 +932,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
+  const resetCatalogToDefault = useCallback(() => {
+    setData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        packages: structuredClone(DEFAULT_PACKAGES),
+        addons: structuredClone(DEFAULT_ADDONS),
+      },
+    }));
+    showToast('Pricelist dikembalikan ke daftar resmi Ruma Diary.', 'success');
+  }, [showToast]);
+
   const updateWhatsAppTemplates = useCallback(
     (whatsappTemplates: WhatsAppTemplate[]) => {
       setData((prev) => ({
@@ -1204,6 +1218,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deletePackage,
       saveAddon,
       deleteAddon,
+      resetCatalogToDefault,
       updateWhatsAppTemplates,
       exportDataJSON,
       importDataJSON,
@@ -1258,6 +1273,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       deletePackage,
       saveAddon,
       deleteAddon,
+      resetCatalogToDefault,
       updateWhatsAppTemplates,
       exportDataJSON,
       importDataJSON,

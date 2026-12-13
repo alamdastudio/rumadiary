@@ -149,7 +149,7 @@ export function DashboardPage() {
                 </p>
                 <StudioClock variant="inline" />
               </div>
-              <h1 className="text-[30px] sm:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
+              <h1 className="text-[26px] sm:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
                 Ringkasan Studio
               </h1>
               <p className="text-[14px] sm:text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
@@ -174,28 +174,28 @@ export function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={openNewProject}
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 sm:px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
+                className="col-span-2 sm:col-span-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
               >
-                <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
+                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.2} />
                 <span>Tambah Proyek</span>
               </button>
               <Link
                 to="/invoices"
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
               >
-                <Receipt className="w-4 h-4 text-[var(--label-secondary)]" aria-hidden="true" strokeWidth={1.85} />
+                <Receipt className="w-4 h-4 text-[var(--label-secondary)] shrink-0" aria-hidden="true" strokeWidth={1.85} />
                 <span>Invoice ({stats.unpaidInvoicesCount})</span>
               </Link>
               <Link
                 to="/finance"
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
               >
-                <Wallet className="w-4 h-4 text-accent" aria-hidden="true" strokeWidth={1.85} />
-                <span>Database Keuangan</span>
+                <Wallet className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.85} />
+                <span>Keuangan</span>
               </Link>
             </div>
 
@@ -334,7 +334,7 @@ export function DashboardPage() {
                     key={project.id}
                     type="button"
                     onClick={() => navigate(`/projects/${project.id}`)}
-                    className="w-full text-left px-4 sm:px-5 py-4 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-3"
+                    className="w-full text-left px-4 sm:px-5 py-4 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0 flex-1">
                       <ClientAvatar
@@ -352,17 +352,17 @@ export function DashboardPage() {
                           <ProductionStatusBadge status={project.status} compact />
                           <PaymentStatusBadge status={billing.paymentStatus} compact />
                         </div>
-                        <div className="text-[14px] font-semibold text-[var(--label-primary)] truncate">
+                        <div className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug line-clamp-2 sm:truncate">
                           {project.judulProyek}
                         </div>
-                        <div className="text-xs text-[var(--label-secondary)] truncate mt-0.5">
+                        <div className="text-xs text-[var(--label-secondary)] leading-snug line-clamp-2 sm:truncate mt-0.5">
                           {client?.nama || 'Klien'}
                           {(project.namaVendor || client?.namaTravel)
                             ? ` · ${project.namaVendor || client?.namaTravel}`
                             : ''} ·{' '}
                           {project.kategoriVideo}
                         </div>
-                        <div className="mt-2 flex items-center gap-2 max-w-[200px]">
+                        <div className="mt-2 flex items-center gap-2 max-w-[220px]">
                           <div className="h-1.5 flex-1 rounded-full bg-[var(--surface-well)] overflow-hidden">
                             <div
                               style={{ width: `${stagePct}%` }}
@@ -376,14 +376,14 @@ export function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                      <div className="text-right">
+                    <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)] shrink-0">
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 sm:gap-1 sm:text-right">
                         <span
                           className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-xs font-semibold tabular-nums ${chipClass}`}
                         >
                           {deadlineInfo.label}
                         </span>
-                        <div className="text-xs text-[var(--label-tertiary)] mt-1 tabular-nums">
+                        <div className="text-xs text-[var(--label-tertiary)] tabular-nums">
                           {formatDateID(project.deadline, {
                             day: 'numeric',
                             month: 'short',
@@ -435,9 +435,9 @@ export function DashboardPage() {
                     key={item.id}
                     type="button"
                     onClick={() => navigate(`/projects/${item.projectId}`)}
-                    className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-3"
+                    className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-black/[0.025] dark:hover:bg-white/[0.04] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                       <ClientAvatar
                         name={client?.nama || 'Klien'}
                         seed={client?.id || item.projectId}
@@ -447,16 +447,16 @@ export function DashboardPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                           <BillingSchemeBadge scheme={item.scheme} compact />
-                          <span className="text-xs font-semibold text-[var(--label-primary)] truncate">
+                          <span className="text-xs font-semibold text-[var(--label-primary)]">
                             {item.label}
                           </span>
                         </div>
-                        <div className="text-[14px] font-semibold text-[var(--label-primary)] truncate">
+                        <div className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug line-clamp-2 sm:truncate">
                           {item.projectTitle}
                         </div>
-                        <div className="text-xs text-[var(--label-secondary)] truncate mt-0.5 flex items-center gap-1">
+                        <div className="text-xs text-[var(--label-secondary)] mt-0.5 flex items-center gap-1">
                           <Repeat className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={1.75} />
-                          <span>
+                          <span className="break-words">
                             {client?.nama || 'Klien'}
                             {client?.namaTravel ? ` · ${client.namaTravel}` : ''}
                           </span>
@@ -464,18 +464,16 @@ export function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                      <div className="text-right">
+                    <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)] shrink-0">
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 sm:gap-1 sm:text-right">
                         <div className="text-[14px] font-bold text-[var(--label-primary)] tabular-nums">
                           {formatIDR(item.nominal)}
                         </div>
-                        <div className="mt-1 flex items-center justify-end">
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold tabular-nums ${urgencyClass}`}
-                          >
-                            {urgencyLabel}
-                          </span>
-                        </div>
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-semibold tabular-nums ${urgencyClass}`}
+                        >
+                          {urgencyLabel}
+                        </span>
                       </div>
                       <ChevronRight
                         aria-hidden="true"

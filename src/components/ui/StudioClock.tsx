@@ -41,7 +41,7 @@ function formatCountdown(seconds: number): string {
 }
 
 interface StudioClockProps {
-  variant?: 'sidebar' | 'sidebar-compact' | 'mobile-pill' | 'inline';
+  variant?: 'sidebar' | 'sidebar-compact' | 'mobile-pill' | 'mobile-inline' | 'inline';
 }
 
 /**
@@ -93,6 +93,21 @@ export function StudioClock({ variant = 'sidebar' }: StudioClockProps) {
         <span>
           {hh}:{mm}:{ss}
         </span>
+      </span>
+    );
+  }
+
+  if (variant === 'mobile-inline') {
+    return (
+      <span
+        className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--label-secondary)] tabular-nums leading-tight"
+        aria-label={`Jam saat ini ${hh}:${mm}, ${phase}`}
+      >
+        <span className="font-semibold text-accent">
+          {hh}:{mm}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{phase}</span>
       </span>
     );
   }

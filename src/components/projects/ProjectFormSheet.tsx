@@ -834,6 +834,14 @@ export function ProjectFormSheet({
                     </option>
                   ))}
                 </select>
+                {(() => {
+                  const activePkg = settings.packages.find((p) => p.id === paketId);
+                  return activePkg?.deskripsiRasioDurasi ? (
+                    <p className="mt-1.5 text-[11px] text-[var(--label-secondary)] leading-snug">
+                      {activePkg.deskripsiRasioDurasi}
+                    </p>
+                  ) : null;
+                })()}
               </div>
             </div>
 
@@ -1090,7 +1098,7 @@ export function ProjectFormSheet({
                             key={addon.id}
                             className={`flex items-center justify-between gap-3 px-3.5 py-3 transition-colors ${
                               isChecked
-                                ? 'bg-emerald-500/[0.08] dark:bg-emerald-500/15'
+                                ? 'bg-accent-soft'
                                 : ''
                             }`}
                           >

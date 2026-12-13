@@ -66,13 +66,13 @@ export function SheetModal({
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className={`pointer-events-auto w-full ${maxWidthClass} max-h-[90dvh] liquid-glass-strong rounded-[22px] flex flex-col overflow-hidden print:max-h-none print:max-w-none print:rounded-none print:shadow-none print:border-0 print:bg-white print:overflow-visible`}
             >
-              <div className="no-print shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-[var(--surface-solid)] border-b border-[var(--border-hairline)]">
-                <div className="min-w-0">
-                  <h2 className="text-[17px] font-semibold tracking-tight text-[var(--label-primary)] truncate">
+              <div className="no-print shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--surface-solid)] border-b border-[var(--border-hairline)]">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[16px] sm:text-[17px] font-semibold tracking-tight text-[var(--label-primary)] leading-snug break-words">
                     {title}
                   </h2>
                   {subtitle && (
-                    <p className="text-xs text-[var(--label-secondary)] truncate mt-0.5">
+                    <p className="text-xs text-[var(--label-secondary)] leading-relaxed break-words mt-0.5">
                       {subtitle}
                     </p>
                   )}
@@ -90,12 +90,12 @@ export function SheetModal({
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 bg-[var(--surface-solid)] print:overflow-visible print:p-0">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 bg-[var(--surface-solid)] print:overflow-visible print:p-0">
                 {children}
               </div>
 
               {footer && (
-                <div className="no-print shrink-0 px-5 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom,0px))] sm:py-4 bg-[var(--surface-secondary)] border-t border-[var(--border-hairline)]">
+                <div className="no-print shrink-0 px-4 sm:px-6 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom,0px))] sm:py-4 bg-[var(--surface-secondary)] border-t border-[var(--border-hairline)]">
                   {footer}
                 </div>
               )}

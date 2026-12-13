@@ -226,13 +226,13 @@ export function InvoicesPage() {
               photoUrl={linkedClient?.photoUrl}
               size="md"
             />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-[17px] sm:text-[18px] font-bold tracking-tight text-[var(--label-primary)] truncate">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline gap-x-2 gap-y-0.5 flex-wrap">
+                <h3 className="text-[16px] sm:text-[18px] font-bold tracking-tight text-[var(--label-primary)] leading-snug break-words">
                   {inv.klienNama}
                 </h3>
                 {inv.klienBrand && (
-                  <span className="text-xs font-medium text-[var(--label-secondary)] truncate">
+                  <span className="text-xs font-medium text-[var(--label-secondary)] break-words">
                     · {inv.klienBrand}
                   </span>
                 )}
@@ -297,12 +297,12 @@ export function InvoicesPage() {
                   <Check className="w-2.5 h-2.5" strokeWidth={3} />
                 </span>
                 <div className="min-w-0">
-                  <div className="font-semibold text-[var(--label-primary)] truncate">
+                  <div className="font-semibold text-[var(--label-primary)] leading-snug line-clamp-2 sm:truncate">
                     {item.deskripsi}
                     {item.qty > 1 ? ` (×${item.qty})` : ''}
                   </div>
                   {item.subdeskripsi && (
-                    <div className="text-xs text-[var(--label-tertiary)] truncate">
+                    <div className="text-xs text-[var(--label-tertiary)] leading-snug line-clamp-2 sm:truncate mt-0.5">
                       {item.subdeskripsi}
                     </div>
                   )}
@@ -365,15 +365,15 @@ export function InvoicesPage() {
           </div>
         )}
 
-        {/* Action Bar (Touch targets >= 44px on mobile) */}
-        <div className="pt-2 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+        {/* Action Bar (Balanced 2-row touch layout on mobile, single row on sm+) */}
+        <div className="pt-2.5 border-t border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => handleDownloadPdf(inv)}
-              className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-primary text-xs font-semibold"
+              className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-primary text-xs font-semibold"
             >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
               <span>Unduh PDF</span>
             </button>
 
@@ -382,7 +382,7 @@ export function InvoicesPage() {
               onClick={() => openDraftModal(inv)}
               className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold"
             >
-              <Copy className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.85} />
+              <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={1.85} />
               <span>Draft Pesan</span>
             </button>
 
@@ -390,24 +390,24 @@ export function InvoicesPage() {
               type="button"
               onClick={() => setPreviewInvoice(inv)}
               aria-label={`Pratinjau ${inv.id}`}
-              className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
+              className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
             >
-              <Eye className="w-4 h-4" aria-hidden="true" strokeWidth={1.8} />
-              <span className="hidden sm:inline">Pratinjau</span>
+              <Eye className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={1.8} />
+              <span>Pratinjau Invoice</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-between sm:justify-end gap-1.5">
             <button
               type="button"
               onClick={() => toggleInvoicePaid(inv.id)}
-              className={`min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] text-xs font-semibold transition-colors ${
+              className={`flex-1 sm:flex-none min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-[10px] text-xs font-semibold transition-colors ${
                 isPaid
                   ? 'liquid-btn-glass text-[var(--label-secondary)]'
                   : 'bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/25'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" strokeWidth={2} />
+              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2} />
               <span>{isPaid ? 'Batal Lunas' : 'Tandai Lunas'}</span>
             </button>
 
@@ -443,28 +443,28 @@ export function InvoicesPage() {
       {/* Clean Apple Large Title Header (No Sparkles, No Eyebrow Pill) */}
       <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[30px] sm:text-[34px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-tight">
+          <h1 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-tight">
             Invoice & Tagihan Klien
           </h1>
-          <p className="text-[14px] text-[var(--label-secondary)] mt-1 max-w-2xl">
+          <p className="text-[14px] text-[var(--label-secondary)] mt-1 max-w-2xl leading-relaxed">
             Daftar otomatis klien dengan proyek selesai yang belum dibayar. Proyek baru klien yang sama otomatis ditambahkan ke invoice sebelumnya saat selesai.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           <Link
             to="/finance"
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent"
           >
-            <Wallet className="w-4 h-4" aria-hidden="true" strokeWidth={1.9} />
-            <span>Database Keuangan</span>
+            <Wallet className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={1.9} />
+            <span>Keuangan</span>
           </Link>
           <button
             type="button"
             onClick={openManualCreate}
-            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold"
+            className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold"
           >
-            <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.2} />
             <span>Invoice Manual</span>
           </button>
         </div>

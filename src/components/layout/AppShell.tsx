@@ -3,6 +3,8 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   FolderKanban,
   LayoutDashboard,
+  LogOut,
+  Menu,
   Monitor,
   Moon,
   PanelLeftClose,
@@ -10,6 +12,7 @@ import {
   Plus,
   Receipt,
   Settings,
+  ShieldCheck,
   Smartphone,
   Sun,
   Users,
@@ -17,11 +20,13 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import type { Project, ThemeMode } from '../../types';
+import { getAdminAuthConfig, signOutAdmin } from '../../utils/adminAuth';
 import { ProjectFormSheet } from '../projects/ProjectFormSheet';
 import { BrandLogo } from '../ui/BrandLogo';
 import { CuteStudioCursor } from '../ui/CuteStudioCursor';
 import { InstallAppModal, usePwaInstall } from '../ui/InstallAppPrompt';
 import { LiquidBackdrop } from '../ui/LiquidBackdrop';
+import { SheetModal } from '../ui/SheetModal';
 import { StudioClock } from '../ui/StudioClock';
 import { ToastContainer } from '../ui/Toast';
 
@@ -57,7 +62,9 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const adminUsername = getAdminAuthConfig().username;
 
   const activeProjectsCount = projects.filter(
     (p) => p.status !== 'Selesai / Arsip'
@@ -307,6 +314,20 @@ export function AppShell() {
               })}
             </div>
           )}
+
+          {/* Lock / Sign Out Admin Control */}
+          <button
+            type="button"
+            onClick={signOutAdmin}
+            aria-label="Kunci Studio dan Keluar Administrator"
+            title="Kunci Studio (Keluar Admin)"
+            className={`min-h-[38px] flex items-center justify-center gap-2 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-rose-600 dark:hover:text-rose-400 ${
+              collapsed ? 'w-10 px-0' : 'w-full px-3'
+            }`}
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={1.85} />
+            {!collapsed && <span>Kunci Studio</span>}
+          </button>
         </div>
       </aside>
 
@@ -316,73 +337,53 @@ export function AppShell() {
           collapsed ? 'lg:pl-[76px]' : 'lg:pl-[252px]'
         }`}
       >
-        {/* Mobile Sticky Apple Header Bar (All touch targets >= 44px) */}
+        {/* Redesigned Spacious Mobile Apple Header Bar (Full readable brand title, zero clipping!) */}
         <header className="no-print lg:hidden sticky top-0 z-30 apple-chrome-glass border-b pt-[env(safe-area-inset-top,0px)]">
-          <div className="px-3.5 py-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <div className="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+            <NavLink
+              to="/"
+              className="flex items-center gap-2.5 min-w-0 flex-1 rounded-[10px]"
+            >
               <BrandLogo
-                size={34}
+                size={36}
                 accentColor={settings.accentColor}
                 title={settings.studio.namaStudio}
-                className="h-[34px] w-[34px] rounded-[9px] shadow-sm"
+                className="h-9 w-9 rounded-[10px] shadow-sm shrink-0"
               />
-              <div className="min-w-0">
-                <div className="text-[14px] font-bold tracking-tight text-[var(--label-primary)] truncate leading-tight">
+              <div className="min-w-0 flex-1">
+                <div className="text-[15px] font-bold tracking-tight text-[var(--label-primary)] leading-tight truncate">
                   {settings.studio.namaStudio}
                 </div>
-                <div className="text-xs text-[var(--label-secondary)] truncate leading-tight">
-                  {settings.studio.tagline}
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  <StudioClock variant="mobile-inline" />
                 </div>
               </div>
-            </div>
+            </NavLink>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <StudioClock variant="mobile-pill" />
-              {!isInstalled && (
-                <button
-                  type="button"
-                  onClick={openInstallModal}
-                  aria-label="Install Aplikasi Mobile"
-                  title="Install sebagai Aplikasi Mobile"
-                  className="h-11 w-11 rounded-[10px] liquid-btn-glass flex items-center justify-center text-accent"
-                >
-                  <Smartphone className="w-[18px] h-[18px]" aria-hidden="true" strokeWidth={1.85} />
-                </button>
-              )}
-              <NavLink
-                to="/settings"
-                aria-label="Pengaturan Studio"
-                title="Pengaturan"
-                className={({ isActive }) =>
-                  `h-11 w-11 rounded-[10px] liquid-btn-glass flex items-center justify-center ${
-                    isActive ? 'text-accent' : 'text-[var(--label-primary)]'
-                  }`
-                }
-              >
-                <Settings className="w-[18px] h-[18px]" aria-hidden="true" strokeWidth={1.8} />
-              </NavLink>
-              <button
-                type="button"
-                onClick={cycleTheme}
-                aria-label={`Ganti tema tampilan (saat ini ${settings.theme})`}
-                title={`Tema: ${settings.theme}`}
-                className="h-11 w-11 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
-              >
-                <CurrentThemeIcon className="w-[18px] h-[18px]" aria-hidden="true" strokeWidth={1.8} />
-              </button>
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={openNewProject}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-primary text-xs font-semibold"
+                aria-label="Tambah Proyek Baru"
+                className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 rounded-[11px] liquid-btn-primary text-xs font-semibold"
               >
-                <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.3} />
+                <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.3} />
                 <span>Proyek</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Buka menu utilitas dan pengaturan studio"
+                title="Menu Studio"
+                className="h-[42px] w-[42px] rounded-[11px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
+              >
+                <Menu className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
               </button>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 lg:pb-10">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-[calc(6.75rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
           <Outlet
             context={
               {
@@ -402,39 +403,156 @@ export function AppShell() {
         </footer>
       </div>
 
-      {/* Mobile iOS Docked Tab Bar (48px+ touch targets, safe-area compliant) */}
+      {/* Mobile iOS Docked Tab Bar (Comfortable spacing on 360px+ screens, safe-area compliant) */}
       <nav
         aria-label="Navigasi bawah mobile"
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 apple-chrome-glass border-t pb-safe"
+        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 apple-chrome-glass border-t pb-safe shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)]"
       >
-        <div className="max-w-lg mx-auto px-2 py-1 grid grid-cols-5 gap-1">
+        <div className="max-w-lg mx-auto px-1.5 py-1.5 grid grid-cols-5 gap-1">
           {MOBILE_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = item.end
               ? location.pathname === item.to
               : location.pathname.startsWith(item.to);
+            const showDot = item.to === '/invoices' && unpaidInvoicesCount > 0;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                className={`relative flex flex-col items-center justify-center min-h-[48px] rounded-[10px] text-xs font-medium transition-colors ${
+                className={`relative flex flex-col items-center justify-center gap-1 min-h-[50px] px-1 rounded-[12px] text-[11px] font-medium transition-colors ${
                   isActive
                     ? 'bg-accent-soft text-accent font-semibold'
                     : 'text-[var(--label-secondary)]'
                 }`}
               >
-                <Icon
-                  aria-hidden="true"
-                  className="w-5 h-5 mb-0.5"
-                  strokeWidth={isActive ? 2.1 : 1.75}
-                />
-                <span className="leading-none">{item.mobileLabel}</span>
+                <div className="relative">
+                  <Icon
+                    aria-hidden="true"
+                    className="w-[19px] h-[19px]"
+                    strokeWidth={isActive ? 2.15 : 1.75}
+                  />
+                  {showDot && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-[var(--surface-solid)]"
+                    />
+                  )}
+                </div>
+                <span className="leading-none tracking-[-0.01em]">{item.mobileLabel}</span>
               </NavLink>
             );
           })}
         </div>
       </nav>
+
+      {/* Mobile Quick Utility & Settings Sheet (keeps mobile header uncluttered & breathable) */}
+      <SheetModal
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        variant="modal"
+        maxWidthClass="max-w-md"
+        title="Menu & Utilitas Studio"
+        subtitle={`${settings.studio.namaStudio} · ${settings.studio.tagline}`}
+      >
+        <div className="space-y-4">
+          {/* Live Studio Clock + Focus Timer */}
+          <StudioClock variant="sidebar" />
+
+          {/* Mode Tema Switcher */}
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-[var(--label-secondary)]">
+              Mode Tampilan
+            </div>
+            <div
+              role="radiogroup"
+              aria-label="Tema tampilan mobile"
+              className="grid grid-cols-3 gap-1.5 p-1 rounded-[12px] bg-[var(--surface-well)] border border-[var(--border-subtle)]"
+            >
+              {THEME_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = (settings.theme || 'system') === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => setTheme(opt.value)}
+                    className={`min-h-[42px] flex items-center justify-center gap-1.5 rounded-[9px] text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-[var(--surface-solid)] text-[var(--label-primary)] shadow-sm'
+                        : 'text-[var(--label-secondary)]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.85} />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate('/settings');
+              }}
+              className="w-full min-h-[46px] px-4 rounded-[12px] liquid-btn-glass flex items-center justify-between text-[13px] font-semibold text-[var(--label-primary)]"
+            >
+              <span className="inline-flex items-center gap-2.5">
+                <Settings className="w-4 h-4 text-accent" aria-hidden="true" strokeWidth={1.9} />
+                <span>Pengaturan Studio, Tema & Pricelist</span>
+              </span>
+            </button>
+
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openInstallModal();
+                }}
+                className="w-full min-h-[46px] px-4 rounded-[12px] liquid-btn-glass flex items-center justify-between text-[13px] font-semibold text-accent"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Smartphone className="w-4 h-4" aria-hidden="true" strokeWidth={1.9} />
+                  <span>Install sebagai Aplikasi Mobile</span>
+                </span>
+              </button>
+            )}
+          </div>
+
+          {/* Admin Session & Lock Action */}
+          <div className="pt-3 border-t border-[var(--border-hairline)] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-[var(--label-primary)] truncate">
+                  Admin: {adminUsername}
+                </div>
+                <div className="text-[11px] text-[var(--label-tertiary)]">
+                  Sesi Administrator aktif
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                signOutAdmin();
+              }}
+              className="min-h-[42px] px-3.5 rounded-[10px] liquid-btn-glass inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
+              <span>Kunci</span>
+            </button>
+          </div>
+        </div>
+      </SheetModal>
 
       {/* Global Centered Project Form Modal */}
       <ProjectFormSheet

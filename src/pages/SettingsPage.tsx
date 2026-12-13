@@ -5,6 +5,9 @@ import {
   Building2,
   Database,
   Download,
+  KeyRound,
+  Lock,
+  LogOut,
   MessageSquareText,
   Monitor,
   Moon,
@@ -13,6 +16,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  ShieldCheck,
   Smartphone,
   Sun,
   Trash2,
@@ -33,6 +37,12 @@ import type {
   ThemeMode,
   WhatsAppTemplate,
 } from '../types';
+import {
+  getAdminAuthConfig,
+  isUsingDefaultAdminPassword,
+  signOutAdmin,
+  updateAdminCredentials,
+} from '../utils/adminAuth';
 import { DEFAULT_ACCENT_COLOR } from '../utils/themeAccent';
 import {
   formatIDR,
@@ -40,7 +50,7 @@ import {
   normalizeWhatsAppNumber,
 } from '../utils/format';
 
-type SettingsTab = 'studio' | 'catalog' | 'whatsapp' | 'data';
+type SettingsTab = 'studio' | 'catalog' | 'security' | 'whatsapp' | 'data';
 
 const WA_VARIABLES = [
   '[Nama_Klien]',
@@ -72,6 +82,7 @@ export function SettingsPage() {
     deletePackage,
     saveAddon,
     deleteAddon,
+    resetCatalogToDefault,
     updateWhatsAppTemplates,
     exportDataJSON,
     importDataJSON,
@@ -112,6 +123,21 @@ export function SettingsPage() {
   const [addonSupportsQty, setAddonSupportsQty] = useState(false);
 
   const [confirmReset, setConfirmReset] = useState(false);
+
+  // Admin Security Credentials State
+  const [adminUserDisplay, setAdminUserDisplay] = useState(
+    () => getAdminAuthConfig().username
+  );
+  const [isDefaultPass, setIsDefaultPass] = useState(() =>
+    isUsingDefaultAdminPassword()
+  );
+  const [currentAdminPass, setCurrentAdminPass] = useState('');
+  const [newAdminUser, setNewAdminUser] = useState(
+    () => getAdminAuthConfig().username
+  );
+  const [newAdminPass, setNewAdminPass] = useState('');
+  const [confirmAdminPass, setConfirmAdminPass] = useState('');
+  const [savingAdminAuth, setSavingAdminAuth] = useState(false);
 
   useEffect(() => {
     setNamaStudio(settings.studio.namaStudio);
@@ -230,6 +256,67 @@ export function SettingsPage() {
     e.target.value = '';
   };
 
+  const handleUpdateAdminAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newAdminPass !== confirmAdminPass) {
+      showToast('Konfirmasi kata sandi baru tidak cocok.', 'error');
+      return;
+    }
+    setSavingAdminAuth(true);
+    const res = await updateAdminCredentials({
+      currentPassword: currentAdminPass,
+      newUsername: newAdminUser,
+      newPassword: newAdminPass,
+    });
+    setSavingAdminAuth(false);
+
+    if (!res.ok) {
+      showToast(res.error || 'Gagal memperbarui kredensial admin.', 'error');
+      return;
+    }
+
+    const updatedCfg = getAdminAuthConfig();
+    setAdminUserDisplay(updatedCfg.username);
+    setNewAdminUser(updatedCfg.username);
+    setIsDefaultPass(isUsingDefaultAdminPassword());
+    setCurrentAdminPass('');
+    setNewAdminPass('');
+    setConfirmAdminPass('');
+    showToast('Username & kata sandi Administrator berhasil diperbarui.', 'success');
+  };
+
+  const SETTINGS_TABS: {
+    value: SettingsTab;
+    label: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      value: 'studio',
+      label: 'Profil & Tema',
+      icon: <Building2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />,
+    },
+    {
+      value: 'catalog',
+      label: 'Pricelist',
+      icon: <Package className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />,
+    },
+    {
+      value: 'security',
+      label: 'Keamanan',
+      icon: <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />,
+    },
+    {
+      value: 'whatsapp',
+      label: 'Template WA',
+      icon: <MessageSquareText className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />,
+    },
+    {
+      value: 'data',
+      label: 'Data & Backup',
+      icon: <Database className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />,
+    },
+  ];
+
   const inputClass =
     'w-full rounded-[10px] liquid-input px-3.5 py-2.5 text-[16px] sm:text-[14px] placeholder:text-[var(--label-tertiary)]';
 
@@ -243,41 +330,43 @@ export function SettingsPage() {
       {/* Header */}
       <div>
         <p className="text-[13px] font-medium text-[var(--label-secondary)]">
-          Konfigurasi studio, tema tampilan, katalog harga, template pesan & cadangan data
+          Konfigurasi studio, tema warna, pricelist, keamanan admin, template pesan & backup
         </p>
-        <h1 className="text-[32px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
+        <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
           Pengaturan
         </h1>
       </div>
 
-      {/* Apple Segmented Control Navigation */}
-      <div className="overflow-x-auto pb-1">
+      {/* Mobile: 2-Column Pill Grid (Zero clipped labels!) | Desktop: Apple Segmented Control */}
+      <div className="md:hidden grid grid-cols-2 gap-2" role="tablist" aria-label="Menu pengaturan">
+        {SETTINGS_TABS.map((tab) => {
+          const active = activeTab === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.value)}
+              className={`min-h-[44px] px-3 py-2 rounded-[12px] inline-flex items-center justify-center gap-2 text-xs font-semibold transition-colors ${
+                active
+                  ? 'bg-accent-solid text-white shadow-sm'
+                  : 'liquid-btn-glass text-[var(--label-secondary)]'
+              }`}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="hidden md:block">
         <SegmentedControl
           layoutId="settings-tabs"
           value={activeTab}
           onChange={setActiveTab}
-          options={[
-            {
-              value: 'studio',
-              label: 'Profil & Tema',
-              icon: <Building2 className="w-3.5 h-3.5" strokeWidth={1.75} />,
-            },
-            {
-              value: 'catalog',
-              label: 'Paket & Add-on',
-              icon: <Package className="w-3.5 h-3.5" strokeWidth={1.75} />,
-            },
-            {
-              value: 'whatsapp',
-              label: 'Template WA',
-              icon: <MessageSquareText className="w-3.5 h-3.5" strokeWidth={1.75} />,
-            },
-            {
-              value: 'data',
-              label: 'Data & Backup',
-              icon: <Database className="w-3.5 h-3.5" strokeWidth={1.75} />,
-            },
-          ]}
+          options={SETTINGS_TABS}
         />
       </div>
 
@@ -544,8 +633,27 @@ export function SettingsPage() {
       {/* TAB 2: Paket & Add-on */}
       {activeTab === 'catalog' && (
         <div className="space-y-6">
+          <div className="liquid-glass rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[14px] font-semibold text-[var(--label-primary)]">
+                Ruma Diary · Photo & Video Remote Partner Price List
+              </div>
+              <p className="text-xs text-[var(--label-secondary)] mt-0.5">
+                White-Label Partner Rate · File HD via Google Drive
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={resetCatalogToDefault}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Sinkron Pricelist Resmi</span>
+            </button>
+          </div>
+
           <InsetGroup
-            title="Daftar Paket Editing"
+            title="Pricelist Paket (Tier 1 - Tier 5)"
             action={
               <button
                 type="button"
@@ -560,19 +668,21 @@ export function SettingsPage() {
             {settings.packages.map((pkg) => (
               <div
                 key={pkg.id}
-                className="relative z-10 px-4 sm:px-5 py-4 flex items-center justify-between gap-4"
+                className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-[var(--label-primary)]">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug">
                     {pkg.nama}
                   </div>
-                  <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                    {pkg.deskripsiRasioDurasi} · Est. {pkg.estimasiHari} · Revisi{' '}
-                    <span className="tabular-nums">{pkg.kuotaRevisi}x</span>
+                  <div className="text-xs text-[var(--label-secondary)] mt-1 leading-relaxed">
+                    {pkg.deskripsiRasioDurasi}
+                  </div>
+                  <div className="text-xs text-[var(--label-tertiary)] mt-1 tabular-nums">
+                    Est. {pkg.estimasiHari} · Revisi {pkg.kuotaRevisi}x
                   </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-[14px] font-semibold text-accent tabular-nums">
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)] shrink-0">
+                  <span className="text-[15px] font-bold text-accent tabular-nums">
                     {formatIDR(pkg.harga)}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -580,7 +690,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => openPkgModal(pkg)}
                       aria-label={`Edit ${pkg.nama}`}
-                      className="h-9 w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] cursor-pointer"
+                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] cursor-pointer"
                     >
                       <Pencil className="w-4 h-4" strokeWidth={1.75} />
                     </button>
@@ -588,7 +698,7 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => deletePackage(pkg.id)}
                       aria-label={`Hapus ${pkg.nama}`}
-                      className="h-9 w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600 cursor-pointer"
+                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" strokeWidth={1.75} />
                     </button>
@@ -614,13 +724,13 @@ export function SettingsPage() {
             {settings.addons.map((addon) => (
               <div
                 key={addon.id}
-                className="relative z-10 px-4 sm:px-5 py-4 flex items-center justify-between gap-4"
+                className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-[var(--label-primary)]">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14px] font-semibold text-[var(--label-primary)] leading-snug">
                     {addon.nama}
                   </div>
-                  <div className="text-xs text-[var(--label-secondary)] mt-0.5 tabular-nums">
+                  <div className="text-xs text-[var(--label-secondary)] mt-1 tabular-nums leading-relaxed">
                     {addon.tipeHarga === 'percentage'
                       ? `+${addon.nilai}% dari harga paket dasar`
                       : `${formatIDR(addon.nilai)} / ${addon.satuan}${
@@ -628,27 +738,172 @@ export function SettingsPage() {
                         }`}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openAddonModal(addon)}
-                    aria-label={`Edit ${addon.nama}`}
-                    className="h-9 w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] cursor-pointer"
-                  >
-                    <Pencil className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteAddon(addon.id)}
-                    aria-label={`Hapus ${addon.nama}`}
-                    className="h-9 w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)] shrink-0">
+                  <span className="text-[15px] font-bold text-accent tabular-nums">
+                    {addon.tipeHarga === 'percentage'
+                      ? `+${addon.nilai}%`
+                      : formatIDR(addon.nilai)}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openAddonModal(addon)}
+                      aria-label={`Edit ${addon.nama}`}
+                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteAddon(addon.id)}
+                      aria-label={`Hapus ${addon.nama}`}
+                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
           </InsetGroup>
+        </div>
+      )}
+
+      {/* TAB: Keamanan Administrator */}
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+          <InsetGroup
+            title="Status Akses Administrator"
+            footer="Halaman tracking klien (/track/...) dan tautan invoice publik (/invoice/view) tetap dapat dibuka klien tanpa login."
+          >
+            <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="h-10 w-10 rounded-[12px] bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-[var(--label-primary)]">
+                    Login Aktif: <span className="text-accent">{adminUserDisplay}</span>
+                  </div>
+                  <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
+                    {isDefaultPass
+                      ? 'Anda masih memakai kata sandi bawaan. Disarankan menggantinya di bawah agar akses hanya diketahui oleh Anda.'
+                      : 'Kredensial khusus aktif dan tersimpan terenkripsi (SHA-256) terpisah dari data klien & proyek.'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={signOutAdmin}
+                className="min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] liquid-btn-glass inline-flex items-center justify-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400 shrink-0"
+              >
+                <LogOut className="w-4 h-4" aria-hidden="true" strokeWidth={1.9} />
+                <span>Kunci & Keluar</span>
+              </button>
+            </div>
+          </InsetGroup>
+
+          <form onSubmit={handleUpdateAdminAuth}>
+            <InsetGroup
+              title="Ubah Username & Kata Sandi Administrator"
+              footer="Mengubah username atau kata sandi tidak memengaruhi data klien, proyek, maupun invoice yang sudah tersimpan."
+            >
+              <div className="relative z-10 p-4 sm:p-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    Kata Sandi Saat Ini *
+                  </label>
+                  <div className="relative">
+                    <Lock
+                      aria-hidden="true"
+                      className="w-4 h-4 text-[var(--label-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.85}
+                    />
+                    <input
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      value={currentAdminPass}
+                      onChange={(e) => setCurrentAdminPass(e.target.value)}
+                      placeholder="Masukkan kata sandi saat ini"
+                      className={`${inputClass} pl-10`}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                      Username Administrator Baru *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={3}
+                      autoCapitalize="none"
+                      value={newAdminUser}
+                      onChange={(e) => setNewAdminUser(e.target.value)}
+                      placeholder="cth. firdausi"
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                      Kata Sandi Baru (Min. 6 Karakter) *
+                    </label>
+                    <div className="relative">
+                      <KeyRound
+                        aria-hidden="true"
+                        className="w-4 h-4 text-[var(--label-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        strokeWidth={1.85}
+                      />
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        autoComplete="new-password"
+                        value={newAdminPass}
+                        onChange={(e) => setNewAdminPass(e.target.value)}
+                        placeholder="Buat kata sandi baru"
+                        className={`${inputClass} pl-10`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    Konfirmasi Kata Sandi Baru *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    autoComplete="new-password"
+                    value={confirmAdminPass}
+                    onChange={(e) => setConfirmAdminPass(e.target.value)}
+                    placeholder="Ketik ulang kata sandi baru"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={savingAdminAuth}
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
+                  >
+                    <Save className="w-4 h-4" aria-hidden="true" strokeWidth={1.85} />
+                    <span>
+                      {savingAdminAuth ? 'Menyimpan...' : 'Simpan Kredensial Admin'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </InsetGroup>
+          </form>
         </div>
       )}
 
@@ -883,7 +1138,7 @@ export function SettingsPage() {
               type="text"
               value={pkgDeskripsi}
               onChange={(e) => setPkgDeskripsi(e.target.value)}
-              placeholder="9:16 atau 16:9 (1–3 mnt)"
+              placeholder="1 Video Reels/TikTok maks. 60 dtk, Color Grading & Sound Design"
               className={inputClass}
             />
           </div>
@@ -985,7 +1240,7 @@ export function SettingsPage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-              Satuan (cth. revisi, menit, proyek)
+              Satuan (cth. item, foto, proyek)
             </label>
             <input
               type="text"

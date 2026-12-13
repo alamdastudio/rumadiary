@@ -59,7 +59,7 @@ export function InsetRow({
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`w-full flex ${alignTop ? 'items-start' : 'items-center'} justify-between gap-4 px-4 sm:px-5 py-3.5 text-left transition-colors ${
+      className={`w-full flex flex-col sm:flex-row ${alignTop ? 'sm:items-start' : 'sm:items-center'} justify-between gap-1.5 sm:gap-4 px-4 sm:px-5 py-3.5 text-left transition-colors ${
         onClick
           ? 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04] active:bg-black/[0.05] dark:active:bg-white/[0.07]'
           : ''
@@ -79,7 +79,7 @@ export function InsetRow({
         </div>
       </div>
       {value !== undefined && (
-        <div className="shrink-0 text-[14px] text-[var(--label-secondary)] flex items-center gap-2 text-right">
+        <div className="text-[14px] text-[var(--label-secondary)] flex items-center sm:justify-end gap-2 sm:text-right break-words sm:shrink-0">
           {value}
         </div>
       )}

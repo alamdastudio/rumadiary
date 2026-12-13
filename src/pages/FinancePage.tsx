@@ -216,7 +216,7 @@ export function FinancePage() {
             <p className="text-xs font-medium text-[var(--label-secondary)]">
               Pembukuan Otomatis · {settings.studio.namaStudio}
             </p>
-            <h1 className="text-[30px] sm:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
+            <h1 className="text-[26px] sm:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
               Database Keuangan
             </h1>
             <p className="text-[14px] sm:text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
@@ -224,35 +224,35 @@ export function FinancePage() {
             </p>
           </div>
 
-          {/* Primary Actions + Quick Bank Copy */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* Primary Actions + Quick Bank Copy (Reflows cleanly on mobile without clipping) */}
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={openNewProject}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 sm:px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
             >
-              <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
+              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.2} />
               <span>Tambah Proyek</span>
             </button>
             <button
               type="button"
               onClick={handleExportCSV}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
             >
-              <Download className="w-4 h-4 text-accent" aria-hidden="true" strokeWidth={1.9} />
-              <span>Export CSV (Excel)</span>
+              <Download className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
+              <span>Export CSV</span>
             </button>
             <button
               type="button"
               onClick={handleCopyAccount}
-              className="min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)] hover:text-[var(--label-primary)]"
+              className="col-span-2 sm:col-span-1 min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)] hover:text-[var(--label-primary)] text-left"
             >
               {copiedAcc ? (
-                <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" strokeWidth={2.2} />
+                <Check className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" strokeWidth={2.2} />
               ) : (
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.85} />
+                <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={1.85} />
               )}
-              <span className="truncate max-w-[230px] tabular-nums">
+              <span className="tabular-nums break-words">
                 {copiedAcc ? 'Rekening Disalin' : settings.studio.detailRekening}
               </span>
             </button>
@@ -426,12 +426,12 @@ export function FinancePage() {
                 </div>
               </div>
 
-              {/* All-Time Totals Dock */}
-              <div className="relative grid grid-cols-2 gap-2.5 pt-1">
+              {/* All-Time Totals Dock (Zero Rupiah Truncation on Mobile) */}
+              <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <div className="rounded-xl bg-white/[0.08] border border-white/12 px-3.5 py-2.5">
                   <div className="text-xs text-[#B4BAC6]">Total Masuk (Lunas)</div>
                   <div
-                    className="mt-0.5 text-[15px] sm:text-[16px] font-bold tabular-nums truncate"
+                    className="mt-0.5 text-[15px] sm:text-[16px] font-bold tabular-nums break-words"
                     style={{ color: 'var(--accent-text-dark, #34D399)' }}
                   >
                     {formatIDR(horizons.allTime.paid)}
@@ -439,7 +439,7 @@ export function FinancePage() {
                 </div>
                 <div className="rounded-xl bg-white/[0.08] border border-white/12 px-3.5 py-2.5">
                   <div className="text-xs text-[#B4BAC6]">Piutang Berjalan</div>
-                  <div className="mt-0.5 text-[15px] sm:text-[16px] font-bold text-[#FBBF24] tabular-nums truncate">
+                  <div className="mt-0.5 text-[15px] sm:text-[16px] font-bold text-[#FBBF24] tabular-nums break-words">
                     {formatIDR(horizons.allTime.unpaid)}
                   </div>
                 </div>
@@ -461,7 +461,29 @@ export function FinancePage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* Mobile: 2x2 Grid so Harian/Mingguan/Bulanan/Tahunan never clip */}
+          <div className="grid grid-cols-2 gap-1.5 sm:hidden" role="tablist" aria-label="Rentang grafik pendapatan">
+            {PERIOD_OPTIONS.map((opt) => {
+              const active = period === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleChangePeriod(opt.value)}
+                  className={`min-h-[42px] px-3 rounded-[10px] text-xs font-semibold transition-colors ${
+                    active
+                      ? 'bg-accent-solid text-white shadow-sm'
+                      : 'liquid-btn-glass text-[var(--label-secondary)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+          <div className="hidden sm:flex flex-wrap items-center gap-2.5">
             <SegmentedControl<FinancePeriod>
               layoutId="finance-period-tabs"
               size="sm"
@@ -474,7 +496,7 @@ export function FinancePage() {
 
         {/* Period Paging Bar + Window KPI Strip */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-1 border-b border-[var(--border-subtle)]">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {

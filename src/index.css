@@ -87,7 +87,7 @@
     margin: 0;
     background-color: var(--bg-grouped);
     color: var(--label-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
@@ -340,6 +340,15 @@
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Playful Studio Custom Cursor (fine pointer desktop only, respects text inputs) */
