@@ -78,6 +78,7 @@ export interface CloudFetchResult {
   configured: boolean;
   snapshot: AppDataSnapshot | null;
   updatedAt: number;
+  detectedEnvKeys?: string[];
   error?: string;
 }
 
@@ -99,11 +100,19 @@ export async function fetchCloudStudioSnapshot(): Promise<CloudFetchResult> {
       configured?: boolean;
       snapshot?: unknown;
       updatedAt?: number;
+      detectedEnvKeys?: string[];
       error?: string;
     };
 
     if (!payload.configured) {
-      return { configured: false, snapshot: null, updatedAt: 0 };
+      return {
+        configured: false,
+        snapshot: null,
+        updatedAt: 0,
+        detectedEnvKeys: Array.isArray(payload.detectedEnvKeys)
+          ? payload.detectedEnvKeys
+          : [],
+      };
     }
 
     if (!res.ok) {

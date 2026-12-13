@@ -1,30 +1,67 @@
 /**
  * Vercel Serverless Function: /api/studio-data
  * Cross-device cloud persistence for Ruma Diary Studio (Desktop <-> Mobile sync).
- * Uses Upstash Redis REST API (auto-provisioned via Vercel Marketplace Storage -> Upstash Redis)
- * with zero extra npm dependencies. Gracefully returns `{ configured: false }` when
- * no cloud store env vars are attached yet so local-only mode keeps working seamlessly.
+ * Auto-detects Upstash Redis / Vercel KV REST credentials under standard OR custom
+ * Vercel Marketplace environment prefixes (e.g. UPSTASH_REDIS_REST_*, KV_REST_API_*,
+ * <CUSTOM>_KV_REST_API_*, <CUSTOM>_REDIS_REST_*).
  */
 
 const REDIS_DATA_KEY = 'rumadiary:studio:snapshot:v1';
-const MAX_PAYLOAD_BYTES = 3_800_000; // stay safely inside Vercel 4.5 MB body limit
+const MAX_PAYLOAD_BYTES = 3_800_000; // safely inside Vercel 4.5 MB body limit
 
 interface RedisEnv {
   url: string;
   token: string;
+  sourceKey: string;
 }
 
 function getRedisEnv(): RedisEnv | null {
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL ||
-    process.env.KV_REST_API_URL ||
-    '';
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN ||
-    process.env.KV_REST_API_TOKEN ||
-    '';
-  if (!url || !token) return null;
-  return { url: url.replace(/\/+$/, ''), token };
+  // 1. Standard well-known env var pairs first
+  const standardPairs: [string, string][] = [
+    ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
+    ['KV_REST_API_URL', 'KV_REST_API_TOKEN'],
+    ['REDIS_REST_API_URL', 'REDIS_REST_API_TOKEN'],
+    ['REDIS_REST_URL', 'REDIS_REST_TOKEN'],
+  ];
+
+  for (const [urlKey, tokenKey] of standardPairs) {
+    const url = process.env[urlKey]?.trim();
+    const token = process.env[tokenKey]?.trim();
+    if (url && token && url.startsWith('https://')) {
+      return { url: url.replace(/\/+$/, ''), token, sourceKey: urlKey };
+    }
+  }
+
+  // 2. Dynamic scan for custom Vercel Storage prefixes (e.g. RUMA_KV_REST_API_URL, STUDIO_REST_URL)
+  const keys = Object.keys(process.env);
+  for (const key of keys) {
+    if (!/(?:REST_API_URL|REST_URL)$/i.test(key)) continue;
+    const url = process.env[key]?.trim();
+    if (!url || !url.startsWith('https://')) continue;
+
+    const tokenKey = key.replace(/URL$/i, 'TOKEN');
+    const token = process.env[tokenKey]?.trim();
+    if (token) {
+      return { url: url.replace(/\/+$/, ''), token, sourceKey: key };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Returns ONLY non-secret storage-related environment variable NAMES (never values)
+ * so the admin can immediately tell whether Vercel Storage is attached & redeployed.
+ */
+function getDetectedStorageEnvNames(): string[] {
+  return Object.keys(process.env)
+    .filter(
+      (k) =>
+        /(?:UPSTASH|REDIS|KV|BLOB|POSTGRES|DATABASE|SUPABASE|NEON)/i.test(k) &&
+        Boolean(process.env[k]?.trim())
+    )
+    .sort()
+    .slice(0, 12);
 }
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -78,6 +115,7 @@ export async function GET(request: Request): Promise<Response> {
         configured: false,
         snapshot: null,
         updatedAt: 0,
+        detectedEnvKeys: getDetectedStorageEnvNames(),
       });
     }
 
@@ -85,6 +123,7 @@ export async function GET(request: Request): Promise<Response> {
     if (typeof raw !== 'string' || !raw.trim()) {
       return jsonResponse({
         configured: true,
+        provider: env.sourceKey,
         snapshot: null,
         updatedAt: 0,
       });
@@ -98,6 +137,7 @@ export async function GET(request: Request): Promise<Response> {
 
     return jsonResponse({
       configured: true,
+      provider: env.sourceKey,
       snapshot: parsed.data ?? null,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
       deviceLabel: parsed.deviceLabel || null,
@@ -122,7 +162,14 @@ export async function PUT(request: Request): Promise<Response> {
 
     const env = getRedisEnv();
     if (!env) {
-      return jsonResponse({ configured: false, ok: false }, 200);
+      return jsonResponse(
+        {
+          configured: false,
+          ok: false,
+          detectedEnvKeys: getDetectedStorageEnvNames(),
+        },
+        200
+      );
     }
 
     const rawText = await request.text();
@@ -171,6 +218,7 @@ export async function PUT(request: Request): Promise<Response> {
     return jsonResponse({
       configured: true,
       ok: true,
+      provider: env.sourceKey,
       updatedAt,
     });
   } catch (error) {

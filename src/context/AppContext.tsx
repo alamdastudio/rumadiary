@@ -145,6 +145,7 @@ interface AppContextValue {
   // Data Backup, Cloud Sync & Device Transfer
   cloudSyncStatus: CloudSyncStatus;
   lastSyncedAt: string | null;
+  detectedCloudEnvKeys: string[];
   syncWithCloudNow: () => Promise<void>;
   createSyncCode: () => string;
   applySyncCode: (rawCode: string) => { ok: boolean; error?: string };
@@ -162,6 +163,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>('checking');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [detectedCloudEnvKeys, setDetectedCloudEnvKeys] = useState<string[]>([]);
 
   const dataRef = useRef<AppDataSnapshot>(data);
   const isFirstPersistRef = useRef(true);
@@ -235,11 +237,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const fetched = await fetchCloudStudioSnapshot();
     if (!fetched.configured) {
       cloudConfiguredRef.current = false;
+      setDetectedCloudEnvKeys(fetched.detectedEnvKeys ?? []);
       setCloudSyncStatus('local-only');
       return { configured: false, changed: false };
     }
 
     cloudConfiguredRef.current = true;
+    setDetectedCloudEnvKeys([]);
     if (fetched.error) {
       setCloudSyncStatus('error');
       return { configured: true, changed: false, error: fetched.error };
@@ -1411,6 +1415,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateWhatsAppTemplates,
       cloudSyncStatus,
       lastSyncedAt,
+      detectedCloudEnvKeys,
       syncWithCloudNow,
       createSyncCode,
       applySyncCode,
@@ -1471,6 +1476,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       updateWhatsAppTemplates,
       cloudSyncStatus,
       lastSyncedAt,
+      detectedCloudEnvKeys,
       syncWithCloudNow,
       createSyncCode,
       applySyncCode,

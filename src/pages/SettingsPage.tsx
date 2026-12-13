@@ -91,6 +91,7 @@ export function SettingsPage() {
     updateWhatsAppTemplates,
     cloudSyncStatus,
     lastSyncedAt,
+    detectedCloudEnvKeys,
     syncWithCloudNow,
     createSyncCode,
     applySyncCode,
@@ -1047,11 +1048,16 @@ export function SettingsPage() {
                   Aktifkan Sinkronisasi Otomatis Gratis di Vercel (2 Menit):
                 </div>
                 <p>
-                  1. Buka dashboard proyek <strong>rumadiary</strong> di Vercel -&gt; tab <strong>Storage</strong> -&gt; klik <strong>Create Database</strong> -&gt; pilih <strong>Upstash Redis (Free)</strong> -&gt; <strong>Connect</strong>.
+                  1. Buka dashboard proyek <strong>rumadiary</strong> di Vercel -&gt; tab <strong>Storage</strong> -&gt; klik <strong>Create Database</strong> -&gt; pilih <strong>Upstash Redis (Free)</strong> -&gt; <strong>Connect</strong> (centang Production).
                 </p>
                 <p>
-                  2. Redeploy 1 kali. Endpoint <code>/api/studio-data</code> sudah siap terpasang dan langsung menyinkronkan data Desktop ke HP secara otomatis tanpa menghapus data lama.
+                  2. Masuk tab <strong>Deployments</strong> -&gt; klik menu (<code>...</code>) -&gt; <strong>Redeploy</strong> 1 kali agar environment variable aktif di <code>/api/studio-data</code>.
                 </p>
+                {detectedCloudEnvKeys.length > 0 && (
+                  <p className="pt-1 text-[11px] text-accent font-medium">
+                    Terdeteksi variabel storage di server: {detectedCloudEnvKeys.join(', ')} (belum berisi pasangan REST URL + REST TOKEN Upstash).
+                  </p>
+                )}
               </div>
             )}
 
