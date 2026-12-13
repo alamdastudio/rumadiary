@@ -61,6 +61,11 @@ import {
   getTodayISO,
 } from '../utils/format';
 import { getTrackingUrl, type BillingTemplateOverride } from '../utils/whatsapp';
+import {
+  formatProjectSpecLabel,
+  getDisciplineConfig,
+  inferProjectDiscipline,
+} from '../utils/projectSpecs';
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -195,6 +200,9 @@ export function ProjectDetailPage() {
   const contractSummary = getContractSummary(project.kontrak);
   const trackingUrl = getTrackingUrl(project.id);
   const currentStepIdx = PRODUCTION_STATUSES.indexOf(project.status);
+  const projectDiscipline = inferProjectDiscipline(project);
+  const disciplineCfg = getDisciplineConfig(projectDiscipline);
+  const projectSpecLabel = formatProjectSpecLabel(project);
   const deadlineInfo = getDeadlineBadgeInfo(
     project.deadline,
     project.status === 'Selesai / Arsip'
@@ -548,7 +556,7 @@ export function ProjectDetailPage() {
               label="Kategori & Format"
               value={
                 <span className="font-medium text-[var(--label-primary)]">
-                  {project.kategoriVideo} · {project.rasio} ({project.resolusi})
+                  {project.kategoriVideo} · {projectSpecLabel}
                 </span>
               }
             />
@@ -630,9 +638,9 @@ export function ProjectDetailPage() {
                     />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full liquid-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+                      className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-4 rounded-[10px] liquid-btn-primary text-xs font-semibold shrink-0"
                     >
-                      <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2.2} />
                       <span>Tambah</span>
                     </button>
                   </div>
@@ -668,9 +676,9 @@ export function ProjectDetailPage() {
                             href={vid.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full liquid-btn-glass text-[11px] font-medium"
+                            className="min-h-[38px] inline-flex items-center gap-1 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium"
                           >
-                            <ExternalLink className="w-3 h-3" strokeWidth={1.75} />
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" strokeWidth={1.75} />
                             <span>Buka</span>
                           </a>
                           <button
@@ -690,7 +698,7 @@ export function ProjectDetailPage() {
             </section>
           )}
 
-          {/* Brief & Request Musik */}
+          {/* Brief & Request Musik (Music row only for Video/Hybrid or when already filled) */}
           <InsetGroup title="Brief & Arahan Kreatif">
             <div className="relative z-10 px-4 sm:px-5 py-4 space-y-1.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--label-secondary)]">
@@ -701,15 +709,17 @@ export function ProjectDetailPage() {
                 {project.briefCatatan || 'Belum ada catatan brief khusus.'}
               </p>
             </div>
-            <div className="relative z-10 px-4 sm:px-5 py-4 space-y-1.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--label-secondary)]">
-                <Music className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>Request Musik / Audio</span>
+            {(disciplineCfg.showMusicField || Boolean(project.requestMusik)) && (
+              <div className="relative z-10 px-4 sm:px-5 py-4 space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--label-secondary)]">
+                  <Music className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <span>Request Musik / Audio</span>
+                </div>
+                <p className="text-[14px] text-[var(--label-primary)]">
+                  {project.requestMusik || 'Menyesuaikan pilihan editor.'}
+                </p>
               </div>
-              <p className="text-[14px] text-[var(--label-primary)]">
-                {project.requestMusik || 'Menyesuaikan pilihan editor.'}
-              </p>
-            </div>
+            )}
           </InsetGroup>
 
           {/* Tautan Produksi */}
@@ -729,10 +739,15 @@ export function ProjectDetailPage() {
           >
             {[
               {
-                label: 'Raw Footage',
+                label:
+                  projectDiscipline === 'design'
+                    ? 'Link Bahan / Data / Referensi'
+                    : projectDiscipline === 'photo'
+                      ? 'Link Foto Mentah'
+                      : 'Raw Footage',
                 value: linkRaw,
                 setter: setLinkRaw,
-                placeholder: 'https://drive.google.com/drive/folders/...',
+                placeholder: disciplineCfg.rawLinkPlaceholder,
               },
               {
                 label: 'Link Preview Klien',
@@ -756,9 +771,9 @@ export function ProjectDetailPage() {
                     <button
                       type="button"
                       onClick={() => copyText(item.value, item.label)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full liquid-btn-glass text-[11px] font-medium cursor-pointer"
+                      className="min-h-[38px] inline-flex items-center gap-1 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium"
                     >
-                      <Copy className="w-3 h-3" strokeWidth={1.75} />
+                      <Copy className="w-3 h-3" aria-hidden="true" strokeWidth={1.75} />
                       <span>Salin</span>
                     </button>
                     {item.value && (

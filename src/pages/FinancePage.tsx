@@ -1,31 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  Box,
   Calendar,
   CalendarDays,
   CalendarRange,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Copy,
   Database,
   Download,
   ExternalLink,
-  Layers,
-  Plus,
   Search,
   TrendingUp,
-  Wallet,
 } from 'lucide-react';
-import type { AppOutletContext } from '../components/layout/AppShell';
+import { FinanceVaultStage3D } from '../components/finance/FinanceVaultStage3D';
 import { RevenueBarChart3D } from '../components/finance/RevenueBarChart3D';
 import { ClientAvatar } from '../components/ui/ClientAvatar';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { SpatialCard3D } from '../components/ui/SpatialCard3D';
-import { Studio3DCanvas } from '../components/ui/Studio3DCanvas';
 import { useApp } from '../context/AppContext';
 import {
   buildFinanceCSV,
@@ -38,7 +31,6 @@ import {
   type FinancePeriod,
 } from '../utils/financeDatabase';
 import { formatDateID, formatIDR, getTodayISO } from '../utils/format';
-import { extractAccountNumber } from '../utils/invoiceShare';
 
 const PERIOD_OPTIONS: { value: FinancePeriod; label: string }[] = [
   { value: 'harian', label: 'Harian' },
@@ -59,7 +51,6 @@ export function FinancePage() {
     toggleInvoicePaid,
     showToast,
   } = useApp();
-  const { openNewProject } = useOutletContext<AppOutletContext>();
 
   const [period, setPeriod] = useState<FinancePeriod>('bulanan');
   const [periodOffset, setPeriodOffset] = useState(0);
@@ -68,7 +59,6 @@ export function FinancePage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'Lunas' | 'Belum Bayar'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [spatialEnabled, setSpatialEnabled] = useState(true);
-  const [copiedAcc, setCopiedAcc] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -86,6 +76,19 @@ export function FinancePage() {
     () => buildFinancePeriodReport(allEntries, period, periodOffset),
     [allEntries, period, periodOffset]
   );
+
+  const executiveMetrics = useMemo(() => {
+    const paidEntries = allEntries.filter((e) => e.status === 'Lunas');
+    const unpaidEntries = allEntries.filter((e) => e.status !== 'Lunas');
+    const totalGross = horizons.allTime.paid + horizons.allTime.unpaid;
+    const avgValue =
+      allEntries.length > 0 ? Math.round(totalGross / allEntries.length) : 0;
+    return {
+      paidCount: paidEntries.length,
+      unpaidCount: unpaidEntries.length,
+      avgValue,
+    };
+  }, [allEntries, horizons.allTime.paid, horizons.allTime.unpaid]);
 
   const handleChangePeriod = (next: FinancePeriod) => {
     setPeriod(next);
@@ -135,12 +138,13 @@ export function FinancePage() {
   );
 
   const categoryBreakdown = useMemo(
-    () => getCategoryBreakdown(ledgerScope === 'window' ? report.windowEntries : allEntries),
+    () =>
+      getCategoryBreakdown(ledgerScope === 'window' ? report.windowEntries : allEntries),
     [ledgerScope, report.windowEntries, allEntries]
   );
 
   const topClients = useMemo(
-    () => getTopClientsBreakdown(allEntries, 6),
+    () => getTopClientsBreakdown(allEntries, 5),
     [allEntries]
   );
 
@@ -170,32 +174,21 @@ export function FinancePage() {
     a.download = `ruma-diary-studio-keuangan-${period}-${getTodayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(`Database keuangan (${filteredLedger.length} baris) berhasil diunduh ke CSV.`, 'success');
+    showToast(`Laporan keuangan (${filteredLedger.length} baris) diunduh ke CSV.`, 'success');
   };
 
-  const handleCopyAccount = async () => {
-    try {
-      await navigator.clipboard.writeText(extractAccountNumber(settings.studio.detailRekening));
-      setCopiedAcc(true);
-      showToast('Nomor rekening studio disalin.', 'success');
-      setTimeout(() => setCopiedAcc(false), 2000);
-    } catch {
-      showToast('Gagal menyalin rekening.', 'error');
-    }
-  };
-
-  const renderDeltaBadge = (delta: number | null, labelPrev: string) => {
+  const renderDelta = (delta: number | null, labelPrev: string) => {
     if (delta === null) {
       return (
-        <span className="text-xs text-[var(--label-tertiary)]">
-          Belum ada pembanding {labelPrev}
+        <span className="text-xs text-[var(--label-tertiary)] truncate">
+          Periode awal
         </span>
       );
     }
     const positive = delta >= 0;
     return (
       <span
-        className={`text-xs font-semibold tabular-nums ${
+        className={`text-xs font-semibold tabular-nums truncate ${
           positive
             ? 'text-emerald-700 dark:text-emerald-400'
             : 'text-[#B45309] dark:text-[#FBBF24]'
@@ -206,98 +199,88 @@ export function FinancePage() {
     );
   };
 
-  return (
-    <div className="space-y-7">
-      {/* Top Asymmetric Command Header + Interactive 3D Financial Vault */}
-      <section className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left (7 cols): Title, Actions, & 4-Horizon Revenue Cards (Harian, Mingguan, Bulanan, Tahunan) */}
-        <div className="xl:col-span-7 space-y-5">
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium text-[var(--label-secondary)]">
-              Pembukuan Otomatis · {settings.studio.namaStudio}
-            </p>
-            <h1 className="text-[26px] sm:text-[36px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
-              Database Keuangan
-            </h1>
-            <p className="text-[14px] sm:text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
-              Rekap seluruh pendapatan jasa Photo, Video, dan Graphic Design secara otomatis untuk laporan harian, mingguan, bulanan, dan tahunan.
-            </p>
-          </div>
+  const horizonCards = [
+    {
+      key: 'harian' as FinancePeriod,
+      title: 'Hari Ini',
+      icon: Calendar,
+      amount: horizons.today.paid,
+      count: horizons.today.count,
+      delta: horizons.today.deltaPct,
+      prevLabel: 'kemarin',
+    },
+    {
+      key: 'mingguan' as FinancePeriod,
+      title: 'Minggu Ini',
+      icon: CalendarRange,
+      amount: horizons.week.paid,
+      count: horizons.week.count,
+      delta: horizons.week.deltaPct,
+      prevLabel: 'minggu lalu',
+    },
+    {
+      key: 'bulanan' as FinancePeriod,
+      title: 'Bulan Ini',
+      icon: CalendarDays,
+      amount: horizons.month.paid,
+      count: horizons.month.count,
+      delta: horizons.month.deltaPct,
+      prevLabel: 'bulan lalu',
+    },
+    {
+      key: 'tahunan' as FinancePeriod,
+      title: 'Tahun Ini',
+      icon: TrendingUp,
+      amount: horizons.year.paid,
+      count: horizons.year.count,
+      delta: horizons.year.deltaPct,
+      prevLabel: 'tahun lalu',
+    },
+  ];
 
-          {/* Primary Actions + Quick Bank Copy (Reflows cleanly on mobile without clipping) */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={openNewProject}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
-            >
-              <Plus className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2.2} />
-              <span>Tambah Proyek</span>
-            </button>
+  return (
+    <div className="space-y-6">
+      {/* Top Section: Mobile puts 3D Revenue Vault FIRST at the very top; Desktop XL splits 7 / 5 */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+        {/* 3D Brankas Pendapatan: order-1 on Mobile, right column on Desktop XL */}
+        <div className="order-1 xl:order-2 xl:col-span-5">
+          <FinanceVaultStage3D
+            studioName={settings.studio.namaStudio}
+            totalPaid={horizons.allTime.paid}
+            totalUnpaid={horizons.allTime.unpaid}
+            collectionPct={horizons.allTime.collectionPct}
+            totalTransactions={allEntries.length}
+            accentColor={settings.accentColor}
+            spatialEnabled={spatialEnabled}
+            onToggleSpatial={() => setSpatialEnabled((v) => !v)}
+          />
+        </div>
+
+        {/* Left (Desktop) / Below 3D (Mobile): Clean Header, 4-Horizon Grid & Key Ratios */}
+        <div className="order-2 xl:order-1 xl:col-span-7 space-y-4">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h1 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-[1.12]">
+                Keuangan
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[var(--label-secondary)] mt-0.5 tabular-nums">
+                {executiveMetrics.paidCount} lunas · {executiveMetrics.unpaidCount} belum bayar
+              </p>
+            </div>
+
             <button
               type="button"
               onClick={handleExportCSV}
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+              className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold shrink-0"
             >
-              <Download className="w-4 h-4 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
+              <Download className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" strokeWidth={1.9} />
               <span>Export CSV</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyAccount}
-              className="col-span-2 sm:col-span-1 min-h-[44px] inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)] hover:text-[var(--label-primary)] text-left"
-            >
-              {copiedAcc ? (
-                <Check className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" strokeWidth={2.2} />
-              ) : (
-                <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={1.85} />
-              )}
-              <span className="tabular-nums break-words">
-                {copiedAcc ? 'Rekening Disalin' : settings.studio.detailRekening}
-              </span>
             </button>
           </div>
 
-          {/* 4-Horizon Simultaneous Revenue Cards (Clickable to Switch Period!) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-            {[
-              {
-                key: 'harian' as FinancePeriod,
-                title: 'Pendapatan Hari Ini',
-                icon: Calendar,
-                amount: horizons.today.paid,
-                count: horizons.today.count,
-                delta: horizons.today.deltaPct,
-                prevLabel: 'kemarin',
-              },
-              {
-                key: 'mingguan' as FinancePeriod,
-                title: 'Pendapatan Minggu Ini',
-                icon: CalendarRange,
-                amount: horizons.week.paid,
-                count: horizons.week.count,
-                delta: horizons.week.deltaPct,
-                prevLabel: 'minggu lalu',
-              },
-              {
-                key: 'bulanan' as FinancePeriod,
-                title: 'Pendapatan Bulan Ini',
-                icon: CalendarDays,
-                amount: horizons.month.paid,
-                count: horizons.month.count,
-                delta: horizons.month.deltaPct,
-                prevLabel: 'bulan lalu',
-              },
-              {
-                key: 'tahunan' as FinancePeriod,
-                title: 'Pendapatan Tahun Ini',
-                icon: TrendingUp,
-                amount: horizons.year.paid,
-                count: horizons.year.count,
-                delta: horizons.year.deltaPct,
-                prevLabel: 'tahun lalu',
-              },
-            ].map((card) => {
+          {/* Compact 2x2 Horizon KPI Grid (Clickable to focus the chart period) */}
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+            {horizonCards.map((card) => {
               const Icon = card.icon;
               const isActive = period === card.key;
               return (
@@ -305,163 +288,88 @@ export function FinancePage() {
                   key={card.key}
                   flat={!spatialEnabled}
                   accentSheen
-                  maxTilt={7}
-                  className={`rounded-2xl p-4 sm:p-5 transition-colors ${
-                    isActive
-                      ? 'ring-2 ring-[var(--accent-ring)]/45'
-                      : ''
+                  maxTilt={6}
+                  className={`rounded-2xl p-3.5 sm:p-4 transition-colors ${
+                    isActive ? 'ring-2 ring-[var(--accent-ring)]/45' : ''
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => handleChangePeriod(card.key)}
                     aria-pressed={isActive}
-                    className="w-full text-left flex flex-col justify-between gap-2.5"
+                    className="w-full text-left flex flex-col justify-between gap-2"
                   >
-                    <div className="spatial-pop-1 flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--label-secondary)]">
+                    <div className="spatial-pop-1 flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--label-secondary)] truncate">
                         <Icon
-                          className={`w-3.5 h-3.5 ${
-                            isActive
-                              ? 'text-accent'
-                              : 'text-[var(--label-tertiary)]'
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            isActive ? 'text-accent' : 'text-[var(--label-tertiary)]'
                           }`}
                           aria-hidden="true"
                           strokeWidth={1.9}
                         />
-                        <span>{card.title}</span>
+                        <span className="truncate">{card.title}</span>
                       </span>
-                      <span className="text-xs font-semibold tabular-nums px-2 py-0.5 rounded-full bg-[var(--surface-well)] text-[var(--label-secondary)]">
-                        {card.count} lunas
+                      <span className="text-xs font-semibold tabular-nums px-1.5 py-0.5 rounded-full bg-[var(--surface-well)] text-[var(--label-secondary)] shrink-0">
+                        {card.count}
                       </span>
                     </div>
 
-                    <div className="spatial-pop-2 text-[22px] sm:text-[25px] font-bold tracking-[-0.025em] text-[var(--label-primary)] tabular-nums leading-none">
+                    <div className="spatial-pop-2 text-[17px] sm:text-[23px] font-bold tracking-[-0.025em] text-[var(--label-primary)] tabular-nums leading-tight break-words">
                       {formatIDR(card.amount)}
                     </div>
 
-                    <div className="spatial-pop-1 flex items-center justify-between gap-2">
-                      {renderDeltaBadge(card.delta, card.prevLabel)}
-                      {isActive && (
-                        <span className="text-xs font-semibold text-accent">
-                          Grafik Aktif
-                        </span>
-                      )}
+                    <div className="spatial-pop-1 flex items-center justify-between gap-1">
+                      {renderDelta(card.delta, card.prevLabel)}
                     </div>
                   </button>
                 </SpatialCard3D>
               );
             })}
           </div>
-        </div>
 
-        {/* Right (5 cols): Interactive 3D Financial Vault Stage */}
-        <div className="xl:col-span-5">
-          <div className="spatial-scene">
-            <div className="spatial-rig relative rounded-[24px] bg-[#0E1218] text-[#F5F5F7] border border-white/14 p-4 sm:p-5 shadow-[0_28px_64px_-18px_rgba(15,23,42,0.5),0_6px_0_-1px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)]">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[24px]"
-                style={{
-                  background:
-                    'radial-gradient(440px circle at 50% 34%, rgba(var(--accent-rgb), 0.34), transparent 65%), linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 40%)',
-                }}
-              />
-
-              <div className="relative flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="h-8 w-8 rounded-[9px] bg-accent-solid border border-white/25 flex items-center justify-center shrink-0">
-                    <Wallet className="w-4 h-4 text-white" aria-hidden="true" strokeWidth={1.9} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-semibold text-white truncate">
-                      Brankas Pendapatan 3D
-                    </div>
-                    <div className="text-xs text-[#B4BAC6] truncate">
-                      Akumulasi Sepanjang Waktu
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setSpatialEnabled((v) => !v)}
-                  aria-pressed={spatialEnabled}
-                  aria-label={spatialEnabled ? 'Nonaktifkan efek 3D' : 'Aktifkan efek 3D'}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-[10px] bg-white/10 hover:bg-white/16 border border-white/14 text-xs font-medium text-white transition shrink-0"
-                >
-                  {spatialEnabled ? (
-                    <Box className="w-3.5 h-3.5" style={{ color: 'var(--accent-text-dark, #34D399)' }} aria-hidden="true" strokeWidth={1.85} />
-                  ) : (
-                    <Layers className="w-3.5 h-3.5 text-[#B4BAC6]" aria-hidden="true" strokeWidth={1.85} />
-                  )}
-                  <span>{spatialEnabled ? '3D Aktif' : 'Datar'}</span>
-                </button>
+          {/* Concise Cashflow Summary Strip (2+1 grid on narrow mobile so Rupiah values never squeeze; 3-col on sm+) */}
+          <div className="liquid-glass rounded-2xl p-3.5 sm:p-4 grid grid-cols-2 sm:grid-cols-3 gap-y-3 sm:gap-y-0 sm:divide-x divide-[var(--border-subtle)]">
+            <div className="pr-3 sm:pr-4 min-w-0 border-r border-[var(--border-subtle)] sm:border-r-0">
+              <div className="text-xs text-[var(--label-secondary)] truncate">
+                Rata-rata Proyek
               </div>
-
-              {/* Real-Time Interactive 3D Financial Vault Sculpture */}
-              <div className="relative my-2.5 rounded-[18px] bg-[#090C11]/70 border border-white/10 overflow-hidden">
-                <Studio3DCanvas
-                  variant="vault"
-                  heightClass="h-[225px] sm:h-[248px]"
-                  metricPct={horizons.allTime.collectionPct}
-                  accentColor={settings.accentColor}
-                  flatMode={!spatialEnabled}
-                  ariaLabel={`Brankas 3D interaktif dengan rasio pelunasan ${horizons.allTime.collectionPct} persen`}
-                />
-                <div className="pointer-events-none absolute top-3 left-3 rounded-[10px] bg-black/55 border border-white/12 px-3 py-1.5">
-                  <div className="text-xs text-[#B4BAC6]">Rasio Lunas</div>
-                  <div
-                    className="text-[15px] font-bold tabular-nums leading-tight"
-                    style={{ color: 'var(--accent-text-dark, #34D399)' }}
-                  >
-                    {horizons.allTime.collectionPct}%
-                  </div>
-                </div>
-                <div className="pointer-events-none absolute top-3 right-3 rounded-[10px] bg-black/55 border border-white/12 px-3 py-1.5 text-right">
-                  <div className="text-xs text-[#B4BAC6]">Transaksi</div>
-                  <div className="text-[15px] font-bold text-white tabular-nums leading-tight">
-                    {allEntries.length} catatan
-                  </div>
-                </div>
+              <div className="mt-1 text-[15px] sm:text-[16px] font-bold text-[var(--label-primary)] tabular-nums break-words">
+                {formatIDR(executiveMetrics.avgValue)}
               </div>
-
-              {/* All-Time Totals Dock (Zero Rupiah Truncation on Mobile) */}
-              <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                <div className="rounded-xl bg-white/[0.08] border border-white/12 px-3.5 py-2.5">
-                  <div className="text-xs text-[#B4BAC6]">Total Masuk (Lunas)</div>
-                  <div
-                    className="mt-0.5 text-[15px] sm:text-[16px] font-bold tabular-nums break-words"
-                    style={{ color: 'var(--accent-text-dark, #34D399)' }}
-                  >
-                    {formatIDR(horizons.allTime.paid)}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-white/[0.08] border border-white/12 px-3.5 py-2.5">
-                  <div className="text-xs text-[#B4BAC6]">Piutang Berjalan</div>
-                  <div className="mt-0.5 text-[15px] sm:text-[16px] font-bold text-[#FBBF24] tabular-nums break-words">
-                    {formatIDR(horizons.allTime.unpaid)}
-                  </div>
-                </div>
+            </div>
+            <div className="pl-3 sm:px-4 min-w-0">
+              <div className="text-xs text-[var(--label-secondary)] truncate">
+                Rasio Pelunasan
+              </div>
+              <div className="mt-1 text-[15px] sm:text-[16px] font-bold text-accent tabular-nums">
+                {horizons.allTime.collectionPct}%
+              </div>
+            </div>
+            <div className="col-span-2 sm:col-span-1 pt-2.5 sm:pt-0 sm:pl-4 border-t border-[var(--border-subtle)] sm:border-t-0 min-w-0 flex sm:block items-baseline justify-between gap-2">
+              <div className="text-xs text-[var(--label-secondary)] truncate">
+                {report.peakBucket ? 'Tertinggi' : 'Status Piutang'}
+              </div>
+              <div className="sm:mt-1 text-[15px] sm:text-[16px] font-bold text-[var(--label-primary)] tabular-nums truncate">
+                {report.peakBucket
+                  ? `${report.peakBucket.shortLabel} · ${formatIDR(report.peakBucket.paid)}`
+                  : horizons.allTime.unpaid === 0
+                    ? 'Bersih'
+                    : formatIDR(horizons.allTime.unpaid)}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Interactive Rekap Period Section (Harian / Mingguan / Bulanan / Tahunan) */}
-      <section className="liquid-glass rounded-[20px] p-4 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-[19px] sm:text-[21px] font-semibold tracking-tight text-[var(--label-primary)]">
-              Grafik 3D Rekap Pendapatan
-            </h2>
-            <p className="text-xs text-[var(--label-secondary)]">
-              Bandingkan pemasukan lunas dan piutang berdasarkan rentang waktu pilihan Anda.
-            </p>
-          </div>
+      {/* Period Revenue Chart Section */}
+      <section className="liquid-glass rounded-[20px] p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-[var(--label-primary)]">
+            Rekap Pendapatan
+          </h2>
 
-          {/* Mobile: 2x2 Grid so Harian/Mingguan/Bulanan/Tahunan never clip */}
+          {/* Mobile 2x2 tabs / Desktop segmented control */}
           <div className="grid grid-cols-2 gap-1.5 sm:hidden" role="tablist" aria-label="Rentang grafik pendapatan">
             {PERIOD_OPTIONS.map((opt) => {
               const active = period === opt.value;
@@ -472,7 +380,7 @@ export function FinancePage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleChangePeriod(opt.value)}
-                  className={`min-h-[42px] px-3 rounded-[10px] text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] px-3 rounded-[10px] text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-accent-solid text-white shadow-sm'
                       : 'liquid-btn-glass text-[var(--label-secondary)]'
@@ -483,7 +391,7 @@ export function FinancePage() {
               );
             })}
           </div>
-          <div className="hidden sm:flex flex-wrap items-center gap-2.5">
+          <div className="hidden sm:flex items-center">
             <SegmentedControl<FinancePeriod>
               layoutId="finance-period-tabs"
               size="sm"
@@ -494,8 +402,8 @@ export function FinancePage() {
           </div>
         </div>
 
-        {/* Period Paging Bar + Window KPI Strip */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-1 border-b border-[var(--border-subtle)]">
+        {/* Period Paging + Window Totals */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -504,11 +412,11 @@ export function FinancePage() {
                 setSelectedBucketKey(null);
               }}
               aria-label="Periode sebelumnya"
-              className="h-10 w-10 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
+              className="h-9 w-9 rounded-[9px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" strokeWidth={2} />
             </button>
-            <div className="px-3.5 py-2 rounded-[10px] bg-[var(--surface-well)] text-[13px] font-semibold text-[var(--label-primary)] tabular-nums">
+            <div className="px-3 py-1.5 rounded-[9px] bg-[var(--surface-well)] text-[13px] font-semibold text-[var(--label-primary)] tabular-nums">
               {report.windowTitle}
             </div>
             <button
@@ -518,7 +426,7 @@ export function FinancePage() {
                 setSelectedBucketKey(null);
               }}
               aria-label="Periode berikutnya"
-              className="h-10 w-10 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
+              className="h-9 w-9 rounded-[9px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" strokeWidth={2} />
             </button>
@@ -529,16 +437,16 @@ export function FinancePage() {
                   setPeriodOffset(0);
                   setSelectedBucketKey(null);
                 }}
-                className="min-h-[40px] px-3 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent"
+                className="min-h-[36px] px-3 rounded-[9px] liquid-btn-glass text-xs font-semibold text-accent"
               >
-                Kembali ke Sekarang
+                Sekarang
               </button>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums pb-2 md:pb-0">
+          <div className="flex flex-wrap items-center gap-4 text-xs tabular-nums">
             <div>
-              <span className="text-[var(--label-secondary)]">Total Lunas: </span>
+              <span className="text-[var(--label-secondary)]">Lunas: </span>
               <strong className="text-[14px] font-bold text-emerald-700 dark:text-emerald-400">
                 {formatIDR(report.totalPaid)}
               </strong>
@@ -549,14 +457,6 @@ export function FinancePage() {
                 {formatIDR(report.totalUnpaid)}
               </strong>
             </div>
-            {report.peakBucket && (
-              <div>
-                <span className="text-[var(--label-secondary)]">Tertinggi: </span>
-                <strong className="text-[var(--label-primary)] font-semibold">
-                  {report.peakBucket.shortLabel} ({formatIDR(report.peakBucket.paid)})
-                </strong>
-              </div>
-            )}
           </div>
         </div>
 
@@ -569,29 +469,24 @@ export function FinancePage() {
         />
       </section>
 
-      {/* Dual Insight Panels: Service Category Breakdown & Top Clients */}
+      {/* Dual Insight Panels: Kategori Jasa & Klien Teratas */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 liquid-glass rounded-[20px] p-5 space-y-4">
+        <div className="lg:col-span-6 liquid-glass rounded-[20px] p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[16px] font-semibold text-[var(--label-primary)]">
-                Pendapatan per Kategori Jasa
-              </h2>
-              <p className="text-xs text-[var(--label-secondary)]">
-                Distribusi omzet dari layanan Photo, Video, & Graphic Design
-              </p>
-            </div>
-            <span className="text-xs font-semibold tabular-nums text-[var(--label-tertiary)]">
+            <h2 className="text-[16px] font-semibold text-[var(--label-primary)]">
+              Per Kategori Jasa
+            </h2>
+            <span className="text-xs font-medium tabular-nums text-[var(--label-tertiary)]">
               {categoryBreakdown.length} kategori
             </span>
           </div>
 
           {categoryBreakdown.length === 0 ? (
             <p className="text-xs text-[var(--label-tertiary)] py-6 text-center">
-              Belum ada data transaksi pada rentang ini.
+              Belum ada transaksi pada rentang ini.
             </p>
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
               {categoryBreakdown.map((item) => (
                 <div key={item.kategori} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-[13px]">
@@ -602,12 +497,12 @@ export function FinancePage() {
                       {formatIDR(item.paid)}
                       {item.unpaid > 0 && (
                         <span className="text-xs font-medium text-[#B45309] dark:text-[#FBBF24] ml-1.5">
-                          (+{formatIDR(item.unpaid)} piutang)
+                          +{formatIDR(item.unpaid)}
                         </span>
                       )}
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-[var(--surface-well)] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-[var(--surface-well)] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[var(--accent-ring)] transition-all duration-300"
                       style={{ width: `${Math.max(4, item.sharePct)}%` }}
@@ -615,7 +510,7 @@ export function FinancePage() {
                   </div>
                   <div className="flex items-center justify-between text-xs text-[var(--label-tertiary)] tabular-nums">
                     <span>{item.count} transaksi</span>
-                    <span>{item.sharePct}% dari total nilai</span>
+                    <span>{item.sharePct}%</span>
                   </div>
                 </div>
               ))}
@@ -623,34 +518,29 @@ export function FinancePage() {
           )}
         </div>
 
-        <div className="lg:col-span-6 liquid-glass rounded-[20px] p-5 space-y-4">
+        <div className="lg:col-span-6 liquid-glass rounded-[20px] p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-[16px] font-semibold text-[var(--label-primary)]">
-                Kontribusi Klien Teratas
-              </h2>
-              <p className="text-xs text-[var(--label-secondary)]">
-                Akumulasi pendapatan jasa berdasarkan klien
-              </p>
-            </div>
+            <h2 className="text-[16px] font-semibold text-[var(--label-primary)]">
+              Klien Teratas
+            </h2>
             <Link
               to="/clients"
               className="text-xs font-semibold text-accent hover:underline"
             >
-              Lihat Klien
+              Semua Klien
             </Link>
           </div>
 
           {topClients.length === 0 ? (
             <p className="text-xs text-[var(--label-tertiary)] py-6 text-center">
-              Belum ada klien yang tercatat dalam database keuangan.
+              Belum ada klien tercatat.
             </p>
           ) : (
             <div className="divide-y divide-[var(--border-subtle)]">
               {topClients.map((client) => (
                 <div
                   key={client.clientKey}
-                  className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                  className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <ClientAvatar
@@ -686,13 +576,13 @@ export function FinancePage() {
         </div>
       </section>
 
-      {/* Complete Financial Ledger Database Table */}
+      {/* Focused Transaction Ledger */}
       <section className="liquid-glass rounded-[20px] p-4 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-[var(--label-primary)]">
-                Database Transaksi Pendapatan
+                Riwayat Transaksi
               </h2>
               {selectedBucket && (
                 <button
@@ -700,13 +590,13 @@ export function FinancePage() {
                   onClick={() => setSelectedBucketKey(null)}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-soft text-xs font-semibold text-accent"
                 >
-                  <span>Filter: {selectedBucket.fullLabel}</span>
+                  <span>{selectedBucket.fullLabel}</span>
                   <span aria-hidden="true">×</span>
                 </button>
               )}
             </div>
             <p className="text-xs text-[var(--label-secondary)] mt-0.5 tabular-nums">
-              Menampilkan {filteredLedger.length} catatan · Lunas{' '}
+              {filteredLedger.length} catatan · Lunas{' '}
               <strong className="text-emerald-700 dark:text-emerald-400">
                 {formatIDR(filteredPaidTotal)}
               </strong>{' '}
@@ -725,8 +615,8 @@ export function FinancePage() {
                 value={ledgerScope}
                 onChange={setLedgerScope}
                 options={[
-                  { value: 'window', label: 'Rentang Grafik' },
-                  { value: 'all', label: 'Semua Waktu' },
+                  { value: 'window', label: 'Periode Ini' },
+                  { value: 'all', label: 'Semua' },
                 ]}
               />
             )}
@@ -739,13 +629,13 @@ export function FinancePage() {
               options={[
                 { value: 'all', label: 'Semua' },
                 { value: 'Lunas', label: 'Lunas' },
-                { value: 'Belum Bayar', label: 'Belum Bayar' },
+                { value: 'Belum Bayar', label: 'Piutang' },
               ]}
             />
           </div>
         </div>
 
-        {/* Search bar */}
+        {/* Search */}
         <div className="relative">
           <Search
             className="w-4 h-4 text-[var(--label-tertiary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -756,8 +646,8 @@ export function FinancePage() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari nama klien, judul proyek, kategori jasa, atau nomor order/invoice..."
-            aria-label="Cari transaksi di database keuangan"
+            placeholder="Cari klien, proyek, kategori, atau nomor referensi..."
+            aria-label="Cari transaksi keuangan"
             className="w-full rounded-[10px] liquid-input pl-10 pr-4 py-2.5 text-[15px] sm:text-[14px] placeholder:text-[var(--label-tertiary)]"
           />
         </div>
@@ -767,25 +657,16 @@ export function FinancePage() {
             icon={<Database className="w-6 h-6" aria-hidden="true" strokeWidth={1.75} />}
             title={
               allEntries.length === 0
-                ? 'Database Keuangan Masih Kosong'
+                ? 'Belum Ada Transaksi'
                 : 'Tidak Ada Transaksi pada Filter Ini'
             }
             description={
               allEntries.length === 0
-                ? 'Setiap proyek dan invoice yang Anda buat akan otomatis masuk ke rekap keuangan harian, mingguan, bulanan, dan tahunan.'
-                : 'Coba ubah rentang waktu ke Semua Waktu, hapus kata kunci pencarian, atau klik batang periode lain pada grafik 3D.'
+                ? 'Data transaksi yang tercatat akan muncul di sini.'
+                : 'Ubah rentang waktu, status, atau hapus kata kunci pencarian untuk melihat transaksi lainnya.'
             }
             action={
-              allEntries.length === 0 ? (
-                <button
-                  type="button"
-                  onClick={openNewProject}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
-                >
-                  <Plus className="w-4 h-4" aria-hidden="true" strokeWidth={2.2} />
-                  <span>Tambah Proyek Pertama</span>
-                </button>
-              ) : (
+              allEntries.length > 0 ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -794,11 +675,11 @@ export function FinancePage() {
                     setStatusFilter('all');
                     setSearchQuery('');
                   }}
-                  className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
+                  className="min-h-[42px] inline-flex items-center gap-2 px-4 rounded-[10px] liquid-btn-glass text-[13px] font-semibold"
                 >
-                  <span>Tampilkan Semua Transaksi</span>
+                  <span>Tampilkan Semua</span>
                 </button>
-              )
+              ) : undefined
             }
           />
         ) : (
@@ -811,7 +692,7 @@ export function FinancePage() {
                     <th className="py-3 px-4">Tanggal</th>
                     <th className="py-3 px-4">Proyek / Layanan</th>
                     <th className="py-3 px-4">Klien</th>
-                    <th className="py-3 px-4">Kategori & Skema</th>
+                    <th className="py-3 px-4">Kategori</th>
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Nominal</th>
                     <th className="py-3 px-4 text-right">Aksi</th>
@@ -834,7 +715,7 @@ export function FinancePage() {
                         <td className="py-3.5 px-4 max-w-[260px]">
                           <Link
                             to={detailHref}
-                            className="font-semibold text-[var(--label-primary)] hover:text-[var(--accent-emerald-text)] hover:underline block truncate"
+                            className="font-semibold text-[var(--label-primary)] hover:text-accent hover:underline block truncate"
                           >
                             {entry.judul}
                           </Link>
@@ -911,7 +792,7 @@ export function FinancePage() {
             </div>
 
             {/* Mobile Card Ledger List */}
-            <div className="md:hidden space-y-3">
+            <div className="md:hidden space-y-2.5">
               {filteredLedger.map((entry) => {
                 const isPaid = entry.status === 'Lunas';
                 const detailHref = entry.projectId
@@ -920,7 +801,7 @@ export function FinancePage() {
                 return (
                   <div
                     key={entry.id}
-                    className="rounded-2xl bg-[var(--surface-secondary)] border border-[var(--border-hairline)] p-4 space-y-3"
+                    className="rounded-2xl bg-[var(--surface-secondary)] border border-[var(--border-hairline)] p-3.5 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -930,12 +811,12 @@ export function FinancePage() {
                         >
                           {entry.judul}
                         </Link>
-                        <div className="text-xs text-[var(--label-secondary)] mt-0.5">
+                        <div className="text-xs text-[var(--label-secondary)] mt-0.5 truncate">
                           {entry.klienNama} · {entry.kategori}
                         </div>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-xs font-semibold shrink-0 ${
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-xs font-semibold shrink-0 ${
                           isPaid
                             ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
                             : 'bg-amber-50 dark:bg-amber-500/15 text-[#9A3412] dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
@@ -960,12 +841,12 @@ export function FinancePage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex items-center gap-2 pt-0.5">
                       {!isPaid && (
                         <button
                           type="button"
                           onClick={() => handleMarkEntryPaid(entry)}
-                          className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[10px] liquid-btn-primary text-xs font-semibold"
+                          className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-[10px] liquid-btn-primary text-xs font-semibold"
                         >
                           <CheckCircle2 className="w-4 h-4" aria-hidden="true" strokeWidth={2} />
                           <span>Tandai Lunas</span>
@@ -973,9 +854,9 @@ export function FinancePage() {
                       )}
                       <Link
                         to={detailHref}
-                        className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-primary)]"
+                        className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-primary)]"
                       >
-                        <span>Lihat Detail</span>
+                        <span>Detail</span>
                       </Link>
                     </div>
                   </div>

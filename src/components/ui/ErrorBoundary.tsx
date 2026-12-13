@@ -28,7 +28,7 @@ export class ErrorBoundary extends React.Component<
     }
 
     return (
-      <main className="min-h-screen flex items-center justify-center px-5 py-12 bg-[var(--bg-grouped)] text-[var(--label-primary)]">
+      <main className="min-h-[100dvh] flex items-center justify-center px-5 py-12 bg-[var(--bg-grouped)] text-[var(--label-primary)]">
         <div className="liquid-glass rounded-[22px] max-w-md w-full p-6 sm:p-7 text-center space-y-4">
           <div className="mx-auto h-12 w-12 rounded-[14px] bg-rose-500/12 text-rose-700 dark:text-rose-300 flex items-center justify-center">
             <AlertTriangle className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />

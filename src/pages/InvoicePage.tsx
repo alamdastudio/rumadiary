@@ -31,7 +31,7 @@ export function InvoicePage() {
 
   if (!project) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center p-6">
+      <div className="relative min-h-[100dvh] flex items-center justify-center p-6">
         <LiquidBackdrop />
         <div className="max-w-md w-full">
           <EmptyState
@@ -72,7 +72,7 @@ export function InvoicePage() {
   };
 
   return (
-    <div className="relative min-h-screen py-6 px-4 sm:px-6">
+    <div className="relative min-h-[100dvh] py-6 px-4 sm:px-6">
       <LiquidBackdrop />
 
       <div className="no-print max-w-2xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-2.5">

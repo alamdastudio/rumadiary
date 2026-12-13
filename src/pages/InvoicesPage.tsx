@@ -242,9 +242,9 @@ export function InvoicesPage() {
                 <span className="text-xs font-semibold text-[var(--label-secondary)] bg-[var(--surface-well)] px-2.5 py-0.5 rounded-full tabular-nums">
                   {inv.id}
                 </span>
-                {inv.autoSynced && !isPaid && (
+                {inv.autoSynced && !isPaid && projectCount > 0 && (
                   <span className="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold">
-                    Otomatis{projectCount > 0 ? ` · ${projectCount} Proyek` : ''}
+                    {projectCount} Proyek
                   </span>
                 )}
                 <span
@@ -331,8 +331,8 @@ export function InvoicesPage() {
             <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--label-secondary)]">
               <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
               <span>
-                {clientQueue.projects.length} proyek baru sedang dikerjakan, akan otomatis ditambahkan ke{' '}
-                <strong className="text-[var(--label-primary)]">{inv.id}</strong> saat selesai:
+                {clientQueue.projects.length} proyek sedang dikerjakan untuk{' '}
+                <strong className="text-[var(--label-primary)]">{inv.id}</strong>:
               </span>
             </div>
             <div className="space-y-1.5">
@@ -355,7 +355,7 @@ export function InvoicesPage() {
                   <button
                     type="button"
                     onClick={() => updateProjectStatus(p.id, 'Menunggu Pelunasan')}
-                    className="min-h-[38px] inline-flex items-center px-3 rounded-[9px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
+                    className="min-h-[44px] sm:min-h-[38px] inline-flex items-center px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
                   >
                     Selesai & Gabungkan
                   </button>
@@ -390,7 +390,7 @@ export function InvoicesPage() {
               type="button"
               onClick={() => setPreviewInvoice(inv)}
               aria-label={`Pratinjau ${inv.id}`}
-              className="col-span-2 sm:col-span-1 min-h-[42px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
+              className="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
             >
               <Eye className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={1.8} />
               <span>Pratinjau Invoice</span>
@@ -444,10 +444,10 @@ export function InvoicesPage() {
       <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-tight">
-            Invoice & Tagihan Klien
+            Invoice & Tagihan
           </h1>
-          <p className="text-[14px] text-[var(--label-secondary)] mt-1 max-w-2xl leading-relaxed">
-            Daftar otomatis klien dengan proyek selesai yang belum dibayar. Proyek baru klien yang sama otomatis ditambahkan ke invoice sebelumnya saat selesai.
+          <p className="text-xs sm:text-[13px] text-[var(--label-secondary)] mt-1 tabular-nums">
+            {stats.unpaidCount} belum bayar · {stats.paidCount} lunas
           </p>
         </div>
 
@@ -470,9 +470,9 @@ export function InvoicesPage() {
         </div>
       </div>
 
-      {/* Weighted Financial Summary (Physical 3D Spatial Cards) */}
-      <div className="no-print grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-5">
+      {/* Weighted Financial Summary (Reflows cleanly across phone, tablet md, and desktop lg) */}
+      <div className="no-print grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+        <div className="md:col-span-2 lg:col-span-5">
           <SpatialCard3D accentSheen maxTilt={7} className="rounded-2xl p-5 flex flex-col justify-between h-full">
             <div className="spatial-pop-1 flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--label-secondary)]">
@@ -500,7 +500,7 @@ export function InvoicesPage() {
           </SpatialCard3D>
         </div>
 
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="md:col-span-2 lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <SpatialCard3D accentSheen maxTilt={7} className="rounded-2xl p-5 flex flex-col justify-between h-full">
             <span className="spatial-pop-1 text-xs font-medium text-[var(--label-secondary)]">
               Sudah Lunas
@@ -521,7 +521,7 @@ export function InvoicesPage() {
               {formatIDR(stats.inProgressAmount)}
             </div>
             <span className="spatial-pop-1 mt-2 text-xs text-[var(--label-tertiary)] tabular-nums">
-              {stats.inProgressProjectCount} proyek menyusul otomatis
+              {stats.inProgressProjectCount} proyek berjalan
             </span>
           </SpatialCard3D>
         </div>
@@ -576,8 +576,8 @@ export function InvoicesPage() {
               }
               description={
                 standaloneInProgressClients.length > 0
-                  ? 'Proyek yang sedang dikerjakan akan otomatis muncul sebagai invoice di sini begitu statusnya masuk Menunggu Pelunasan atau Selesai / Arsip.'
-                  : 'Saat Anda menyelesaikan proyek yang belum dibayar, invoice klien akan muncul otomatis di sini.'
+                  ? 'Proyek dengan status Menunggu Pelunasan atau Selesai akan tampil di daftar ini.'
+                  : 'Belum ada tagihan proyek yang menunggu pembayaran.'
               }
             />
           ) : (
@@ -593,9 +593,6 @@ export function InvoicesPage() {
             <h2 className="text-[13px] font-semibold text-[var(--label-secondary)] tracking-tight">
               Menunggu Pengerjaan Selesai ({standaloneInProgressClients.length} Klien)
             </h2>
-            <span className="text-xs text-[var(--label-tertiary)]">
-              Otomatis jadi invoice saat selesai
-            </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
@@ -646,7 +643,7 @@ export function InvoicesPage() {
                       <button
                         type="button"
                         onClick={() => updateProjectStatus(p.id, 'Menunggu Pelunasan')}
-                        className="min-h-[38px] inline-flex items-center px-3 rounded-[9px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
+                        className="min-h-[44px] sm:min-h-[38px] inline-flex items-center px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
                       >
                         Selesai & Tagih
                       </button>
@@ -676,7 +673,7 @@ export function InvoicesPage() {
           <EmptyState
             icon={<AlertCircle className="w-5 h-5" aria-hidden="true" strokeWidth={1.75} />}
             title="Belum ada invoice lunas"
-            description="Invoice yang telah Anda tandai Lunas akan tersimpan otomatis di sini sebagai arsip."
+            description="Invoice yang sudah lunas tercatat di sini."
           />
         </div>
       )}
@@ -712,7 +709,7 @@ export function InvoicesPage() {
               <button
                 type="button"
                 onClick={() => handleDownloadPdf(previewInvoice)}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-[9px] liquid-btn-primary text-xs font-semibold"
+                className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-[10px] liquid-btn-primary text-xs font-semibold"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
                 <span className="hidden sm:inline">Unduh PDF</span>

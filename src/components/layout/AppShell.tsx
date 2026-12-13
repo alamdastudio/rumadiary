@@ -171,7 +171,7 @@ export function AppShell() {
   }, [location.pathname, formOpen]);
 
   return (
-    <div className="relative min-h-screen text-[var(--label-primary)] flex transition-colors">
+    <div className="relative min-h-[100dvh] text-[var(--label-primary)] flex transition-colors">
       <LiquidBackdrop />
 
       {/* Desktop macOS Sequoia Vibrancy Sidebar (1 of 2 translucent chrome surfaces) */}
@@ -449,7 +449,7 @@ export function AppShell() {
 
       {/* Main Content Container */}
       <div
-        className={`flex-1 min-w-0 flex flex-col min-h-screen transition-[padding] duration-200 ease-out ${
+        className={`flex-1 min-w-0 flex flex-col min-h-[100dvh] transition-[padding] duration-200 ease-out ${
           collapsed ? 'lg:pl-[76px]' : 'lg:pl-[252px]'
         }`}
       >
@@ -470,7 +470,7 @@ export function AppShell() {
                 <div className="text-[16px] font-bold tracking-[-0.02em] text-[var(--label-primary)] leading-tight truncate">
                   {settings.studio.namaStudio}
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium text-[var(--label-secondary)] leading-tight truncate">
+                <div className="mt-0.5 text-xs font-medium text-[var(--label-secondary)] leading-tight truncate">
                   {settings.studio.tagline}
                 </div>
               </div>
@@ -481,9 +481,10 @@ export function AppShell() {
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Buka menu klien, pengaturan, dan utilitas studio"
               title="Menu Studio"
-              className="h-11 w-11 rounded-[11px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)] shrink-0"
+              className="min-h-[44px] px-3 rounded-[11px] liquid-btn-glass inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[var(--label-primary)] shrink-0"
             >
-              <Menu className="w-5 h-5" aria-hidden="true" strokeWidth={1.9} />
+              <Menu className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={2} />
+              <span>Menu</span>
             </button>
           </div>
         </header>
@@ -588,7 +589,7 @@ export function AppShell() {
                 <span>Sinkronisasi Desktop & HP</span>
               </span>
               <span
-                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                   cloudSyncStatus === 'synced'
                     ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                     : 'bg-accent-soft text-accent'
@@ -658,7 +659,7 @@ export function AppShell() {
                 <div className="text-xs font-semibold text-[var(--label-primary)] truncate">
                   Admin: {adminUsername}
                 </div>
-                <div className="text-[11px] text-[var(--label-tertiary)]">
+                <div className="text-xs text-[var(--label-tertiary)]">
                   Sesi Administrator aktif
                 </div>
               </div>

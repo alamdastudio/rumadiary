@@ -76,7 +76,7 @@ export function KanbanBoard({ projects }: { projects: Project[] }) {
                   {status}
                 </h3>
               </div>
-              <span className="tabular-nums text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/75 dark:bg-white/[0.12] text-[var(--label-secondary)] border border-white/80 dark:border-white/[0.14]">
+              <span className="tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/75 dark:bg-white/[0.12] text-[var(--label-secondary)] border border-white/80 dark:border-white/[0.14]">
                 {colProjects.length}
               </span>
             </div>
@@ -232,7 +232,7 @@ export function KanbanBoard({ projects }: { projects: Project[] }) {
                                 e.target.value as ProductionStatus
                               )
                             }
-                            className="w-full min-h-[36px] rounded-[9px] liquid-input px-2.5 py-1.5 text-xs font-medium text-[var(--label-secondary)]"
+                            className="w-full min-h-[44px] sm:min-h-[38px] rounded-[10px] liquid-input px-2.5 py-1.5 text-xs font-medium text-[var(--label-secondary)]"
                           >
                             {PRODUCTION_STATUSES.map((st) => (
                               <option key={st} value={st}>

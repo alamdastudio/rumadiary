@@ -36,6 +36,7 @@ export const VIDEO_CATEGORIES: VideoCategory[] = [
   'Konten Sosmed / Reels',
   'YouTube / Vlog',
   'Photo & Retouching',
+  'Desain CV / Dokumen',
   'Graphic Design / Branding',
   'Event, Travel & Dokumentasi',
   'Tanah Suci / Umrah',

@@ -112,50 +112,6 @@ function buildCubeMesh(
   }));
 }
 
-function buildOctagonalPrism(
-  centerY: number,
-  radius: number,
-  height: number,
-  sides: number,
-  baseRGB: [number, number, number],
-  topRGB: [number, number, number],
-  edgeColor: string
-) {
-  const halfH = height / 2;
-  const topRing: Vec3[] = [];
-  const botRing: Vec3[] = [];
-  for (let i = 0; i < sides; i++) {
-    const ang = (i / sides) * Math.PI * 2 + Math.PI / sides;
-    const x = Math.cos(ang) * radius;
-    const z = Math.sin(ang) * radius;
-    topRing.push({ x, y: centerY + halfH, z });
-    botRing.push({ x, y: centerY - halfH, z });
-  }
-
-  const polys: {
-    pts: Vec3[];
-    baseRGB: [number, number, number];
-    edgeColor: string;
-    alpha?: number;
-  }[] = [];
-
-  // Top & Bottom caps
-  polys.push({ pts: [...topRing].reverse(), baseRGB: topRGB, edgeColor });
-  polys.push({ pts: [...botRing], baseRGB, edgeColor });
-
-  // Side facets
-  for (let i = 0; i < sides; i++) {
-    const next = (i + 1) % sides;
-    polys.push({
-      pts: [botRing[i], botRing[next], topRing[next], topRing[i]],
-      baseRGB,
-      edgeColor,
-    });
-  }
-
-  return polys;
-}
-
 function buildCrystalMonolith(palette: DerivedAccentPalette) {
   // Architectural double-beveled glass monolith shaded with active theme accent
   const w = 0.72;
@@ -226,9 +182,9 @@ export function Studio3DCanvas({
   const [isDragging, setIsDragging] = useState(false);
   const [isTouchViewport, setIsTouchViewport] = useState(false);
 
-  const basePitch = variant === 'vault' ? 0.38 : 0.26;
+  const basePitch = 0.26;
   const stateRef = useRef({
-    yaw: variant === 'vault' ? 0.55 : 0.42,
+    yaw: variant === 'vault' ? 0.52 : 0.42,
     pitch: basePitch,
     velYaw: 0,
     velPitch: 0,
@@ -574,86 +530,117 @@ export function Studio3DCanvas({
           }
         }
       } else {
-        // Variant: 'vault' (Finance Database 3D Extruded Revenue Vault)
-        const hover = flatMode ? 0 : Math.sin(st.time * 1.3) * 0.05;
-        const tiers = [
-          {
-            y: -0.68,
-            r: 1.16,
-            h: 0.34,
-            rgb: [30, 41, 59] as [number, number, number],
-            top: [51, 65, 85] as [number, number, number],
-            edge: 'rgba(226, 232, 240, 0.28)',
-          },
-          {
-            y: -0.22,
-            r: 0.90,
-            h: 0.38,
-            rgb: palette.prismDeepRgb,
-            top: palette.prismCoreRgb,
-            edge: palette.prismEdgeRgba,
-          },
-          {
-            y: 0.28 + hover,
-            r: 0.64,
-            h: 0.42,
-            rgb: palette.prismCoreRgb,
-            top: palette.prismCrownRgb,
-            edge: palette.ringFrontRgba,
-          },
-        ];
+        // Variant: 'vault' (Unified Crystal Monolith & Aperture Vault matching Home 3D DNA)
+        const hoverFloat = flatMode ? 0 : Math.sin(st.time * 1.45) * 0.08;
 
-        for (const tier of tiers) {
-          const polys = buildOctagonalPrism(tier.y, tier.r, tier.h, 8, tier.rgb, tier.top, tier.edge);
-          for (const poly of polys) {
-            pushPolygon(poly.pts.map(worldTransform), poly.baseRGB, poly.edgeColor, 0.96);
-          }
+        // Same beveled architectural crystal monolith shaded with active theme accent
+        for (const poly of studioCrystal) {
+          const wPts = poly.pts.map((p) =>
+            worldTransform({ x: p.x, y: p.y + hoverFloat, z: p.z })
+          );
+          pushPolygon(wPts, poly.baseRGB, poly.edgeColor, poly.alpha ?? 0.94);
         }
 
-        // Apex floating ledger diamond cube
-        const apexCube = buildCubeMesh(
-          { x: 0, y: 0.96 + hover * 1.4, z: 0 },
-          0.34,
-          Math.PI / 4 + st.time * 0.6,
-          Math.PI / 4 + st.time * 0.8,
-          palette.rawRgb,
-          'rgba(255, 255, 255, 0.8)'
-        );
-        for (const poly of apexCube) {
-          pushPolygon(poly.pts.map(worldTransform), poly.baseRGB, poly.edgeColor, 0.96);
-        }
-
-        // Two precision 3D orbital financial telemetry rings
+        // Precision interleaved 3D aperture rings (tracks live collection rate %)
         pushRing(
-          1.54,
-          0.34,
-          -0.22,
-          st.time * 0.3,
+          1.46,
+          0.48,
+          0.18,
+          st.time * 0.34,
           palette.ringFrontRgba,
           palette.ringBackRgba,
-          2.8,
-          Math.max(0.18, metricPct / 100)
+          2.6,
+          Math.max(0.24, metricPct / 100)
         );
         pushRing(
-          1.54,
-          0.34,
-          -0.22,
-          st.time * 0.3,
+          1.46,
+          0.48,
+          0.18,
+          st.time * 0.34,
           'rgba(255, 255, 255, 0.22)',
           'rgba(255, 255, 255, 0.08)',
-          1.2,
+          1.3,
           1
         );
         pushRing(
-          1.34,
-          -0.68,
-          0.38,
-          -st.time * 0.24,
-          'rgba(251, 191, 36, 0.62)',
-          'rgba(251, 191, 36, 0.16)',
-          1.5,
-          0.82
+          1.22,
+          -0.88,
+          0.54,
+          -st.time * 0.26,
+          'rgba(251, 237, 214, 0.58)',
+          'rgba(251, 237, 214, 0.16)',
+          1.75,
+          1
         );
+        pushRing(
+          1.68,
+          1.12,
+          -0.44,
+          st.time * 0.2,
+          palette.prismEdgeRgba,
+          palette.ringBackRgba,
+          1.2,
+          0.78
+        );
+
+        // 3 Orbiting 3D Sculpted Telemetry Cubes (unified with Home sculpture + warm cream highlight)
+        const vaultNodes: {
+          radius: number;
+          speed: number;
+          phase: number;
+          yAmp: number;
+          size: number;
+          rgb: [number, number, number];
+          edge: string;
+        }[] = [
+          {
+            radius: 1.56,
+            speed: 0.62,
+            phase: 0.6,
+            yAmp: 0.44,
+            size: 0.25,
+            rgb: palette.prismCrownRgb,
+            edge: palette.prismEdgeRgba,
+          },
+          {
+            radius: 1.44,
+            speed: 0.5,
+            phase: 2.7,
+            yAmp: -0.48,
+            size: 0.22,
+            rgb: [251, 237, 214],
+            edge: 'rgba(255, 255, 255, 0.78)',
+          },
+          {
+            radius: 1.66,
+            speed: 0.42,
+            phase: 4.7,
+            yAmp: 0.32,
+            size: 0.2,
+            rgb: palette.rawRgb,
+            edge: 'rgba(255, 255, 255, 0.72)',
+          },
+        ];
+
+        for (const node of vaultNodes) {
+          const ang = st.time * node.speed + node.phase;
+          const center: Vec3 = {
+            x: Math.cos(ang) * node.radius,
+            y: Math.sin(ang * 1.2) * node.yAmp + hoverFloat,
+            z: Math.sin(ang) * node.radius,
+          };
+          const cubePolys = buildCubeMesh(
+            center,
+            node.size,
+            st.time * 0.85 + node.phase,
+            st.time * 1.05,
+            node.rgb,
+            node.edge
+          );
+          for (const poly of cubePolys) {
+            pushPolygon(poly.pts.map(worldTransform), poly.baseRGB, poly.edgeColor, 0.95);
+          }
+        }
       }
 
       // Painter's Algorithm Z-sort (back to front)
@@ -708,8 +695,8 @@ export function Studio3DCanvas({
   };
 
   const handleResetView = () => {
-    stateRef.current.yaw = variant === 'vault' ? 0.55 : 0.42;
-    stateRef.current.pitch = variant === 'vault' ? 0.38 : 0.26;
+    stateRef.current.yaw = variant === 'vault' ? 0.52 : 0.42;
+    stateRef.current.pitch = 0.26;
     stateRef.current.velYaw = 0.025;
     stateRef.current.velPitch = 0;
     setIsDragging((v) => !v);

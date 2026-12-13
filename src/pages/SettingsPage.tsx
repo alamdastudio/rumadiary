@@ -388,7 +388,7 @@ export function SettingsPage() {
         <div className="space-y-6">
           <InsetGroup
             title="Tampilan & Warna Tema"
-            footer="Warna tema dan mode terang/gelap langsung diterapkan ke seluruh tombol, navigasi, grafik 3D, serta ruang kerja dan tersimpan otomatis."
+            footer="Pengaturan tampilan langsung diterapkan ke ruang kerja."
           >
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -396,7 +396,7 @@ export function SettingsPage() {
                   Mode Tema
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pilih tema Terang, Gelap, atau Otomatis sesuai sistem.
+                  Pilih tampilan Terang, Gelap, atau mengikuti Sistem.
                 </div>
               </div>
               <SegmentedControl<ThemeMode>
@@ -417,7 +417,7 @@ export function SettingsPage() {
                   },
                   {
                     value: 'system',
-                    label: 'Otomatis',
+                    label: 'Sistem',
                     icon: <Monitor className="w-3.5 h-3.5" strokeWidth={1.75} />,
                   },
                 ]}
@@ -430,7 +430,7 @@ export function SettingsPage() {
                   Warna Tema
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pilih warna aksen preset atau masukkan kode Hex kustom sesuai karakter studio Anda.
+                  Pilih warna preset atau masukkan kode Hex kustom.
                 </div>
               </div>
               <ThemeColorPicker
@@ -442,10 +442,10 @@ export function SettingsPage() {
             <div className="relative z-10 px-4 sm:px-5 py-5 space-y-3.5">
               <div>
                 <div className="text-[14px] font-semibold text-[var(--label-primary)]">
-                  Gaya Kursor Unik (Desktop)
+                  Gaya Kursor (Desktop)
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pilih karakter kursor lucu yang mengikuti warna tema Anda. Otomatis nonaktif pada layar sentuh HP & mode kurangi gerak.
+                  Aktif di desktop; nonaktif pada layar sentuh dan mode kurangi gerak.
                 </div>
               </div>
 
@@ -574,7 +574,7 @@ export function SettingsPage() {
           <form onSubmit={handleSaveStudio} className="space-y-5">
             <InsetGroup
               title="Identitas Studio"
-              footer="Nama studio, kontak WhatsApp, dan detail rekening akan tampil otomatis di Sidebar, Invoice, Template WhatsApp, serta Halaman Tracking Klien."
+              footer="Identitas studio digunakan pada invoice, pesan WhatsApp, dan halaman tracking klien."
             >
               <div className="relative z-10 p-4 sm:p-5 space-y-4">
                 <div>
@@ -703,17 +703,17 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => openPkgModal(pkg)}
                       aria-label={`Edit ${pkg.nama}`}
-                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] cursor-pointer"
+                      className="h-11 w-11 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)]"
                     >
-                      <Pencil className="w-4 h-4" strokeWidth={1.75} />
+                      <Pencil className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                     </button>
                     <button
                       type="button"
                       onClick={() => deletePackage(pkg.id)}
                       aria-label={`Hapus ${pkg.nama}`}
-                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600 cursor-pointer"
+                      className="h-11 w-11 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600"
                     >
-                      <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                     </button>
                   </div>
                 </div>
@@ -762,17 +762,17 @@ export function SettingsPage() {
                       type="button"
                       onClick={() => openAddonModal(addon)}
                       aria-label={`Edit ${addon.nama}`}
-                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] cursor-pointer"
+                      className="h-11 w-11 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)]"
                     >
-                      <Pencil className="w-4 h-4" strokeWidth={1.75} />
+                      <Pencil className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteAddon(addon.id)}
                       aria-label={`Hapus ${addon.nama}`}
-                      className="h-10 w-10 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600 cursor-pointer"
+                      className="h-11 w-11 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-[10px] liquid-btn-glass text-[var(--label-secondary)] hover:text-rose-600"
                     >
-                      <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                     </button>
                   </div>
                 </div>
@@ -824,7 +824,10 @@ export function SettingsPage() {
             >
               <div className="relative z-10 p-4 sm:p-5 space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                  <label
+                    htmlFor="settings-admin-curpass"
+                    className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                  >
                     Kata Sandi Saat Ini *
                   </label>
                   <div className="relative">
@@ -834,6 +837,7 @@ export function SettingsPage() {
                       strokeWidth={1.85}
                     />
                     <input
+                      id="settings-admin-curpass"
                       type="password"
                       required
                       autoComplete="current-password"
@@ -847,10 +851,14 @@ export function SettingsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    <label
+                      htmlFor="settings-admin-newuser"
+                      className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                    >
                       Username Administrator Baru *
                     </label>
                     <input
+                      id="settings-admin-newuser"
                       type="text"
                       required
                       minLength={3}
@@ -863,7 +871,10 @@ export function SettingsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    <label
+                      htmlFor="settings-admin-newpass"
+                      className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                    >
                       Kata Sandi Baru (Min. 6 Karakter) *
                     </label>
                     <div className="relative">
@@ -873,6 +884,7 @@ export function SettingsPage() {
                         strokeWidth={1.85}
                       />
                       <input
+                        id="settings-admin-newpass"
                         type="password"
                         required
                         minLength={6}
@@ -887,10 +899,14 @@ export function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                  <label
+                    htmlFor="settings-admin-confirmpass"
+                    className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                  >
                     Konfirmasi Kata Sandi Baru *
                   </label>
                   <input
+                    id="settings-admin-confirmpass"
                     type="password"
                     required
                     minLength={6}
@@ -925,7 +941,7 @@ export function SettingsPage() {
         <div className="space-y-5">
           <div className="liquid-glass rounded-2xl p-4 space-y-2.5">
             <div className="text-xs font-semibold text-[var(--label-secondary)]">
-              Variabel Otomatis yang Tersedia (klik untuk menyalin):
+              Variabel Template (klik untuk menyalin):
             </div>
             <div className="flex flex-wrap gap-1.5">
               {WA_VARIABLES.map((token) => (
@@ -986,8 +1002,8 @@ export function SettingsPage() {
       {activeTab === 'data' && (
         <div className="space-y-6">
           <InsetGroup
-            title="Sinkronisasi Desktop & Mobile (Cloud & Transfer Instan)"
-            footer="Data klien, proyek, dan invoice Anda tersimpan lokal di browser. Hubungkan Upstash Redis (Gratis) di Vercel Storage agar Desktop & Mobile sinkron otomatis, atau gunakan Kode Transfer Instan di bawah."
+            title="Sinkronisasi Desktop & Mobile"
+            footer="Sinkronkan data antar perangkat lewat Cloud Sync atau Kode Transfer."
           >
             {/* Live Cloud Status Row */}
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1008,21 +1024,21 @@ export function SettingsPage() {
                 <div className="min-w-0">
                   <div className="text-[14px] font-semibold text-[var(--label-primary)]">
                     {cloudSyncStatus === 'synced'
-                      ? 'Cloud Sync Aktif (Desktop & Mobile Otomatis)'
+                      ? 'Cloud Sync Aktif'
                       : cloudSyncStatus === 'syncing'
-                        ? 'Menyinkronkan data dengan cloud...'
+                        ? 'Menyinkronkan data...'
                         : cloudSyncStatus === 'error'
-                          ? 'Sinkronisasi cloud tertunda'
-                          : 'Mode Penyimpanan Lokal (Per Perangkat)'}
+                          ? 'Sinkronisasi tertunda'
+                          : 'Mode Penyimpanan Lokal'}
                   </div>
                   <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
                     {cloudSyncStatus === 'synced' && lastSyncedAt
-                      ? `Terakhir sinkron: ${new Date(lastSyncedAt).toLocaleTimeString('id-ID', {
+                      ? `Terakhir sinkron pukul ${new Date(lastSyncedAt).toLocaleTimeString('id-ID', {
                           hour: '2-digit',
                           minute: '2-digit',
                           second: '2-digit',
-                        })}. Perubahan di laptop otomatis muncul di HP.`
-                      : 'Karena localStorage terpisah di tiap perangkat, data yang ditambah di PC belum otomatis muncul di HP sampai database cloud diaktifkan di Vercel Storage (Upstash Redis gratis).'}
+                        })}.`
+                      : 'Data saat ini tersimpan lokal di perangkat ini. Hubungkan database Upstash Redis di Vercel Storage untuk sinkronisasi lintas perangkat.'}
                   </p>
                 </div>
               </div>
@@ -1038,38 +1054,38 @@ export function SettingsPage() {
                   aria-hidden="true"
                   strokeWidth={1.9}
                 />
-                <span>Cek & Sinkronkan</span>
+                <span>Sinkronkan</span>
               </button>
             </div>
 
             {cloudSyncStatus !== 'synced' && (
               <div className="relative z-10 px-4 sm:px-5 py-3.5 bg-[var(--surface-secondary)] text-xs text-[var(--label-secondary)] leading-relaxed space-y-1.5">
                 <div className="font-semibold text-[var(--label-primary)]">
-                  Aktifkan Sinkronisasi Otomatis Gratis di Vercel (2 Menit):
+                  Aktifkan Cloud Sync di Vercel:
                 </div>
                 <p>
-                  1. Buka dashboard proyek <strong>rumadiary</strong> di Vercel -&gt; tab <strong>Storage</strong> -&gt; klik <strong>Create Database</strong> -&gt; pilih <strong>Upstash Redis (Free)</strong> -&gt; <strong>Connect</strong> (centang Production).
+                  1. Buka proyek rumadiary di Vercel, pilih tab Storage, buat Upstash Redis, lalu hubungkan ke Production.
                 </p>
                 <p>
-                  2. Masuk tab <strong>Deployments</strong> -&gt; klik menu (<code>...</code>) -&gt; <strong>Redeploy</strong> 1 kali agar environment variable aktif di <code>/api/studio-data</code>.
+                  2. Redeploy sekali dari tab Deployments agar endpoint /api/studio-data membaca kredensial Redis.
                 </p>
                 {detectedCloudEnvKeys.length > 0 && (
-                  <p className="pt-1 text-[11px] text-accent font-medium">
-                    Terdeteksi variabel storage di server: {detectedCloudEnvKeys.join(', ')} (belum berisi pasangan REST URL + REST TOKEN Upstash).
+                  <p className="pt-1 text-xs text-accent font-medium">
+                    Terdeteksi variabel storage di server: {detectedCloudEnvKeys.join(', ')}.
                   </p>
                 )}
               </div>
             )}
 
-            {/* Instant Device-to-Device Transfer Code (works right now without server setup!) */}
+            {/* Instant Device-to-Device Transfer Code */}
             <div className="relative z-10 px-4 sm:px-5 py-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-[14px] font-semibold text-[var(--label-primary)]">
-                    Transfer Instan (Laptop ke HP / Sebaliknya)
+                    Kode Transfer Antar Perangkat
                   </div>
                   <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                    Salin kode transfer dari Desktop (mis. kirim ke chat WA pribadi), lalu tempel di HP untuk memindahkan seluruh klien & proyek dalam 1 klik.
+                    Salin kode dari perangkat ini, lalu tempel di perangkat tujuan untuk menyalin data studio.
                   </div>
                 </div>
                 <button
@@ -1078,7 +1094,7 @@ export function SettingsPage() {
                     const code = createSyncCode();
                     navigator.clipboard?.writeText(code);
                     setCopiedSyncCode(true);
-                    showToast('Kode sinkronisasi disalin! Tempel di perangkat tujuan.', 'success');
+                    showToast('Kode transfer disalin.', 'success');
                     window.setTimeout(() => setCopiedSyncCode(false), 2600);
                   }}
                   className="min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] liquid-btn-primary inline-flex items-center justify-center gap-2 text-xs font-semibold shrink-0"
@@ -1118,7 +1134,7 @@ export function SettingsPage() {
 
           <InsetGroup
             title="Cadangkan & Pulihkan File JSON"
-            footer="Simpan file backup .json secara berkala sebagai arsip cadangan offline."
+            footer="Simpan file backup JSON secara berkala sebagai arsip offline."
           >
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -1126,15 +1142,15 @@ export function SettingsPage() {
                   Export Backup JSON
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Unduh seluruh database aplikasi ke dalam satu file `.json`.
+                  Unduh seluruh data studio ke dalam satu file JSON.
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleExportJSON}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-[10px] liquid-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-[10px] liquid-btn-primary text-xs font-semibold shrink-0"
               >
-                <Download className="w-4 h-4" strokeWidth={1.75} />
+                <Download className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                 <span>Export JSON</span>
               </button>
             </div>
@@ -1145,11 +1161,11 @@ export function SettingsPage() {
                   Import Backup JSON
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pulihkan data dari file backup `.json` sebelumnya (mendukung migrasi otomatis).
+                  Pulihkan data dari file backup JSON sebelumnya.
                 </div>
               </div>
-              <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer shrink-0">
-                <Upload className="w-4 h-4" strokeWidth={1.75} />
+              <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-[40px] rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer shrink-0">
+                <Upload className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                 <span>Pilih File JSON</span>
                 <input
                   type="file"

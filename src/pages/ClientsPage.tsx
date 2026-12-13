@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Camera,
+  Crop,
   MessageCircle,
   Pencil,
   Plus,
@@ -10,6 +11,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AvatarCropModal } from '../components/ui/AvatarCropModal';
 import { ClientAvatar } from '../components/ui/ClientAvatar';
 import { EmptyState } from '../components/ui/EmptyState';
 import { LiquidCard } from '../components/ui/LiquidCard';
@@ -23,7 +25,11 @@ import {
   formatWhatsAppDisplay,
   normalizeWhatsAppNumber,
 } from '../utils/format';
-import { processClientAvatarImage } from '../utils/imageProcessor';
+import {
+  inspectImageDataUrl,
+  readImageFileAsDataUrl,
+  type LoadedImageSource,
+} from '../utils/imageProcessor';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export function ClientsPage() {
@@ -50,6 +56,9 @@ export function ClientsPage() {
   const [whatsapp, setWhatsapp] = useState('');
   const [sumber, setSumber] = useState<ClientSource>('Instagram');
   const [photoUrl, setPhotoUrl] = useState<string>('');
+  const [rawPhotoSource, setRawPhotoSource] = useState<LoadedImageSource | null>(null);
+  const [cropSource, setCropSource] = useState<LoadedImageSource | null>(null);
+  const [cropModalOpen, setCropModalOpen] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -62,6 +71,9 @@ export function ClientsPage() {
     setWhatsapp('');
     setSumber('Instagram');
     setPhotoUrl('');
+    setRawPhotoSource(null);
+    setCropSource(null);
+    setCropModalOpen(false);
     setModalOpen(true);
   };
 
@@ -80,6 +92,9 @@ export function ClientsPage() {
     setWhatsapp(client.whatsapp);
     setSumber(client.sumber);
     setPhotoUrl(client.photoUrl || '');
+    setRawPhotoSource(null);
+    setCropSource(null);
+    setCropModalOpen(false);
     setModalOpen(true);
   };
 
@@ -104,17 +119,45 @@ export function ClientsPage() {
     if (!file) return;
     setUploadingPhoto(true);
     try {
-      const processed = await processClientAvatarImage(file);
-      setPhotoUrl(processed);
-      showToast('Foto profil klien siap disimpan.', 'success');
+      const loaded = await readImageFileAsDataUrl(file);
+      setCropSource(loaded);
+      setCropModalOpen(true);
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : 'Gagal memproses foto profil.',
+        err instanceof Error ? err.message : 'Gagal membaca file foto profil.',
         'error'
       );
     } finally {
       setUploadingPhoto(false);
     }
+  };
+
+  const handleOpenAdjustCurrentPhoto = async () => {
+    if (rawPhotoSource) {
+      setCropSource(rawPhotoSource);
+      setCropModalOpen(true);
+      return;
+    }
+    if (!photoUrl) return;
+    setUploadingPhoto(true);
+    try {
+      const inspected = await inspectImageDataUrl(photoUrl);
+      setCropSource(inspected);
+      setCropModalOpen(true);
+    } catch {
+      showToast('Foto saat ini tidak dapat dibuka untuk penyesuaian.', 'error');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleApplyCroppedPhoto = (croppedDataUrl: string) => {
+    if (cropSource) {
+      setRawPhotoSource(cropSource);
+    }
+    setPhotoUrl(croppedDataUrl);
+    setCropModalOpen(false);
+    showToast('Foto profil disesuaikan dan siap disimpan.', 'success');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -495,7 +538,9 @@ export function ClientsPage() {
       {/* Client Add/Edit Modal */}
       <SheetModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          if (!cropModalOpen) setModalOpen(false);
+        }}
         variant="modal"
         maxWidthClass="max-w-lg"
         title={editingClient ? `Edit ${editingClient.nama}` : 'Tambah Klien Baru'}
@@ -534,12 +579,12 @@ export function ClientsPage() {
                   Foto Profil Klien
                 </div>
                 <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
-                  JPG, PNG, atau WebP. Otomatis dipotong persegi & dikompres ringan.
+                  Pilih JPG, PNG, atau WebP lalu geser & zoom untuk crop sebelum diterapkan.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <input
                 ref={photoInputRef}
                 type="file"
@@ -552,12 +597,12 @@ export function ClientsPage() {
                 type="button"
                 disabled={uploadingPhoto}
                 onClick={() => photoInputRef.current?.click()}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-primary)]"
+                className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-primary)]"
               >
                 <Camera className="w-3.5 h-3.5 text-accent" aria-hidden="true" strokeWidth={1.9} />
                 <span>
                   {uploadingPhoto
-                    ? 'Memproses...'
+                    ? 'Memuat...'
                     : photoUrl
                       ? 'Ganti Foto'
                       : 'Pilih Foto'}
@@ -566,10 +611,24 @@ export function ClientsPage() {
               {photoUrl && (
                 <button
                   type="button"
-                  onClick={() => setPhotoUrl('')}
+                  disabled={uploadingPhoto}
+                  onClick={handleOpenAdjustCurrentPhoto}
+                  className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)]"
+                >
+                  <Crop className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
+                  <span>Atur Crop</span>
+                </button>
+              )}
+              {photoUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhotoUrl('');
+                    setRawPhotoSource(null);
+                  }}
                   aria-label="Hapus foto profil klien"
                   title="Hapus foto"
-                  className="h-10 w-10 rounded-[10px] liquid-btn-glass inline-flex items-center justify-center text-[var(--label-secondary)] hover:text-rose-600 dark:hover:text-rose-400"
+                  className="h-11 w-11 sm:h-10 sm:w-10 rounded-[10px] liquid-btn-glass inline-flex items-center justify-center text-[var(--label-secondary)] hover:text-rose-600 dark:hover:text-rose-400"
                 >
                   <X className="w-4 h-4" aria-hidden="true" strokeWidth={2} />
                 </button>
@@ -578,10 +637,14 @@ export function ClientsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+            <label
+              htmlFor="client-name"
+              className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+            >
               Nama Klien / PIC *
             </label>
             <input
+              id="client-name"
               type="text"
               value={nama}
               onChange={(e) => setNama(e.target.value)}
@@ -593,10 +656,14 @@ export function ClientsPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+              <label
+                htmlFor="client-category"
+                className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+              >
                 Kategori Klien
               </label>
               <select
+                id="client-category"
                 value={kategori}
                 onChange={(e) => setKategori(e.target.value as ClientCategory)}
                 className={inputClass}
@@ -609,10 +676,14 @@ export function ClientsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+              <label
+                htmlFor="client-source"
+                className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+              >
                 Asal Klien
               </label>
               <select
+                id="client-source"
                 value={sumber}
                 onChange={(e) => setSumber(e.target.value as ClientSource)}
                 className={inputClass}
@@ -627,11 +698,15 @@ export function ClientsPage() {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-[var(--label-secondary)]">
-              Daftar Travel / Vendor Rekanan (Bisa Lebih dari Satu)
+            <label
+              htmlFor="client-vendor-input"
+              className="block text-xs font-medium text-[var(--label-secondary)]"
+            >
+              Daftar Travel / Vendor Rekanan (Opsional)
             </label>
             <div className="flex items-center gap-2">
               <input
+                id="client-vendor-input"
                 type="text"
                 value={vendorDraft}
                 onChange={(e) => setVendorDraft(e.target.value)}
@@ -647,7 +722,7 @@ export function ClientsPage() {
               <button
                 type="button"
                 onClick={addVendorTag}
-                className="min-h-[42px] px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold shrink-0"
+                className="min-h-[44px] sm:min-h-[42px] px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold shrink-0"
               >
                 Tambah
               </button>
@@ -664,7 +739,7 @@ export function ClientsPage() {
                       type="button"
                       onClick={() => removeVendorTag(vendor)}
                       aria-label={`Hapus travel ${vendor}`}
-                      className="h-5 w-5 rounded-full hover:bg-black/10 dark:hover:bg-white/15 inline-flex items-center justify-center"
+                      className="h-6 w-6 rounded-full hover:bg-black/10 dark:hover:bg-white/15 inline-flex items-center justify-center"
                     >
                       <X className="w-3 h-3" aria-hidden="true" strokeWidth={2.3} />
                     </button>
@@ -673,16 +748,20 @@ export function ClientsPage() {
               </div>
             ) : (
               <p className="text-xs text-[var(--label-tertiary)]">
-                Kosongkan jika belum ada. Travel/vendor baru yang diisi di proyek juga akan otomatis tersimpan di sini.
+                Kosongkan jika belum ada. Travel atau vendor baru dari proyek ikut tercatat di profil klien.
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+            <label
+              htmlFor="client-whatsapp"
+              className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+            >
               Nomor WhatsApp (628xxx) *
             </label>
             <input
+              id="client-whatsapp"
               type="tel"
               value={whatsapp}
               onChange={(e) => setWhatsapp(e.target.value)}
@@ -693,6 +772,15 @@ export function ClientsPage() {
           </div>
         </form>
       </SheetModal>
+
+      {/* Interactive Circular Avatar Cropper Modal */}
+      <AvatarCropModal
+        open={cropModalOpen}
+        source={cropSource}
+        onClose={() => setCropModalOpen(false)}
+        onApply={handleApplyCroppedPhoto}
+        onPickAnother={() => photoInputRef.current?.click()}
+      />
     </motion.div>
   );
 }

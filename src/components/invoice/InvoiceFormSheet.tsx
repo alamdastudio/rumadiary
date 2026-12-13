@@ -247,8 +247,8 @@ export function InvoiceFormSheet({
       }
       subtitle={
         isEditingAutoSynced
-          ? 'Rincian proyek disinkronkan otomatis. Anda dapat mengatur jatuh tempo dan catatan.'
-          : 'Untuk tagihan tambahan di luar proyek (invoice proyek dibuat otomatis).'
+          ? 'Atur tanggal terbit, jatuh tempo, dan catatan invoice.'
+          : 'Buat tagihan tambahan di luar daftar proyek.'
       }
       footer={
         <div className="space-y-3">
@@ -296,17 +296,21 @@ export function InvoiceFormSheet({
                 {klienBrand ? ` · ${klienBrand}` : ''}
               </div>
               <div className="text-[var(--label-secondary)]">{judul}</div>
-              <div className="text-[11px] text-[var(--label-tertiary)]">
-                Daftar item & harga mengikuti proyek selesai milik klien secara otomatis. Untuk mengubah harga/diskon proyek, edit di halaman Detail Proyek.
+              <div className="text-xs text-[var(--label-tertiary)]">
+                Untuk mengubah harga atau diskon proyek, edit di halaman Detail Proyek.
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
+                <label
+                  htmlFor="inv-edit-issue-date"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1"
+                >
                   Tanggal Terbit
                 </label>
                 <input
+                  id="inv-edit-issue-date"
                   type="date"
                   value={tanggalTerbit}
                   onChange={(e) => setTanggalTerbit(e.target.value)}
@@ -315,10 +319,14 @@ export function InvoiceFormSheet({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
+                <label
+                  htmlFor="inv-edit-due-date"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1"
+                >
                   Jatuh Tempo
                 </label>
                 <input
+                  id="inv-edit-due-date"
                   type="date"
                   value={jatuhTempo}
                   onChange={(e) => setJatuhTempo(e.target.value)}
@@ -328,10 +336,14 @@ export function InvoiceFormSheet({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
+              <label
+                htmlFor="inv-edit-notes"
+                className="block text-xs font-medium text-[var(--label-secondary)] mb-1"
+              >
                 Catatan Tambahan di Invoice PDF (Opsional)
               </label>
               <textarea
+                id="inv-edit-notes"
                 rows={3}
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
@@ -353,7 +365,7 @@ export function InvoiceFormSheet({
                     value={selectedClientId}
                     onChange={(e) => handleSelectExistingClient(e.target.value)}
                     aria-label="Pilih dari daftar klien"
-                    className="rounded-full liquid-btn-glass px-3 py-1 text-xs font-medium cursor-pointer max-w-[210px]"
+                    className="min-h-[38px] rounded-[10px] liquid-btn-glass px-3 py-1 text-xs font-medium max-w-[210px]"
                   >
                     <option value="">Pilih dari Klien...</option>
                     {clients.map((c) => (
@@ -418,7 +430,7 @@ export function InvoiceFormSheet({
                     onChange={(e) => setSaveNewClient(e.target.checked)}
                     className="rounded accent-[var(--accent-emerald)]"
                   />
-                  <span>Simpan otomatis ke daftar Klien Ruma Diary Studio</span>
+                  <span>Simpan ke daftar Klien</span>
                 </label>
               )}
             </section>
@@ -517,23 +529,24 @@ export function InvoiceFormSheet({
                     className="rounded-2xl liquid-glass-subtle p-3.5 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[var(--label-tertiary)] tabular-nums">
+                      <span className="text-xs font-semibold text-[var(--label-tertiary)] tabular-nums">
                         Item #{idx + 1}
                       </span>
                       {items.length > 1 && (
                         <button
                           type="button"
                           onClick={() => removeLineItem(item.id)}
-                          aria-label="Hapus item"
-                          className="p-1 rounded-lg text-[var(--label-tertiary)] hover:text-rose-500 cursor-pointer"
+                          aria-label={`Hapus item ${idx + 1}`}
+                          className="h-11 w-11 sm:h-9 sm:w-9 rounded-[10px] inline-flex items-center justify-center text-[var(--label-tertiary)] hover:text-rose-500"
                         >
-                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" strokeWidth={1.75} />
                         </button>
                       )}
                     </div>
 
                     <input
                       type="text"
+                      aria-label={`Nama layanan item ${idx + 1}`}
                       value={item.deskripsi}
                       onChange={(e) =>
                         updateLineItem(item.id, { deskripsi: e.target.value })
@@ -544,6 +557,7 @@ export function InvoiceFormSheet({
 
                     <input
                       type="text"
+                      aria-label={`Keterangan tambahan item ${idx + 1}`}
                       value={item.subdeskripsi || ''}
                       onChange={(e) =>
                         updateLineItem(item.id, { subdeskripsi: e.target.value })
@@ -554,10 +568,14 @@ export function InvoiceFormSheet({
 
                     <div className="grid grid-cols-12 gap-2 items-center">
                       <div className="col-span-4 sm:col-span-3">
-                        <label className="block text-[10px] font-medium text-[var(--label-tertiary)] mb-0.5">
+                        <label
+                          htmlFor={`inv-item-qty-${item.id}`}
+                          className="block text-xs font-medium text-[var(--label-tertiary)] mb-1"
+                        >
                           Qty
                         </label>
                         <input
+                          id={`inv-item-qty-${item.id}`}
                           type="number"
                           min={1}
                           value={item.qty}
@@ -570,10 +588,14 @@ export function InvoiceFormSheet({
                         />
                       </div>
                       <div className="col-span-8 sm:col-span-5">
-                        <label className="block text-[10px] font-medium text-[var(--label-tertiary)] mb-0.5">
+                        <label
+                          htmlFor={`inv-item-price-${item.id}`}
+                          className="block text-xs font-medium text-[var(--label-tertiary)] mb-1"
+                        >
                           Harga Satuan (Rp)
                         </label>
                         <input
+                          id={`inv-item-price-${item.id}`}
                           type="number"
                           min={0}
                           step={10000}
@@ -586,8 +608,8 @@ export function InvoiceFormSheet({
                           className="w-full rounded-xl liquid-input px-2.5 py-2 text-[16px] sm:text-[13px] tabular-nums"
                         />
                       </div>
-                      <div className="col-span-12 sm:col-span-4 text-right pt-1 sm:pt-4">
-                        <div className="text-[11px] text-[var(--label-tertiary)]">
+                      <div className="col-span-12 sm:col-span-4 text-right pt-1 sm:pt-5">
+                        <div className="text-xs text-[var(--label-tertiary)]">
                           Subtotal
                         </div>
                         <div className="text-[14px] font-semibold text-[var(--label-primary)] tabular-nums">
@@ -602,9 +624,9 @@ export function InvoiceFormSheet({
               <button
                 type="button"
                 onClick={() => setItems((prev) => [...prev, makeEmptyItem()])}
-                className="w-full py-2.5 px-4 rounded-2xl border border-dashed border-[var(--border-hairline)] hover:border-[var(--accent-ring)] text-xs font-semibold text-accent inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="w-full min-h-[44px] sm:min-h-[40px] px-4 rounded-[10px] border border-dashed border-[var(--border-hairline)] hover:border-[var(--accent-ring)] text-xs font-semibold text-accent inline-flex items-center justify-center gap-1.5 transition"
               >
-                <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2.2} />
                 <span>Tambah Baris Layanan</span>
               </button>
             </section>
@@ -612,10 +634,14 @@ export function InvoiceFormSheet({
             {/* Diskon & Rekening */}
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
+                <label
+                  htmlFor="inv-manual-discount"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1"
+                >
                   Diskon Total (Rp)
                 </label>
                 <input
+                  id="inv-manual-discount"
                   type="number"
                   min={0}
                   step={10000}
@@ -624,16 +650,16 @@ export function InvoiceFormSheet({
                   className="w-full rounded-xl liquid-input px-3.5 py-2.5 text-[16px] sm:text-[14px] tabular-nums"
                 />
                 {subtotal > 0 && diskon > 0 && (
-                  <div className="text-[11px] text-[var(--label-tertiary)] mt-1 tabular-nums">
-                    Subtotal {formatIDR(subtotal)} − {formatIDR(diskon)}
+                  <div className="text-xs text-[var(--label-tertiary)] mt-1 tabular-nums">
+                    Subtotal {formatIDR(subtotal)} - {formatIDR(diskon)}
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
-                  Rekening Tujuan (Otomatis)
-                </label>
+                <div className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
+                  Rekening Tujuan
+                </div>
                 <div className="rounded-xl liquid-glass-subtle px-3.5 py-2.5 text-xs font-medium text-[var(--label-primary)] tabular-nums">
                   {settings.studio.detailRekening}
                 </div>
@@ -641,10 +667,14 @@ export function InvoiceFormSheet({
             </section>
 
             <div>
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1">
+              <label
+                htmlFor="inv-manual-notes"
+                className="block text-xs font-medium text-[var(--label-secondary)] mb-1"
+              >
                 Catatan Tambahan di Invoice PDF (Opsional)
               </label>
               <textarea
+                id="inv-manual-notes"
                 rows={2}
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}

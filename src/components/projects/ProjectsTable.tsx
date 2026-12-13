@@ -11,6 +11,7 @@ import { useApp } from '../../context/AppContext';
 import type { PaymentStatus, ProductionStatus, Project } from '../../types';
 import { getProjectBillingOverview } from '../../utils/finance';
 import { formatDateID, formatIDR, getDeadlineBadgeInfo } from '../../utils/format';
+import { formatProjectSpecLabel } from '../../utils/projectSpecs';
 import { ClientAvatar } from '../ui/ClientAvatar';
 import { EmptyState } from '../ui/EmptyState';
 import {
@@ -289,7 +290,7 @@ export function ProjectsTable({
                             {project.kategoriVideo}
                           </div>
                           <div className="text-xs text-[var(--label-tertiary)]">
-                            {project.rasio} · {project.resolusi}
+                            {formatProjectSpecLabel(project)}
                           </div>
                         </td>
 

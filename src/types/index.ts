@@ -10,11 +10,14 @@ export type ProductionStatus =
 
 export type PaymentStatus = 'Belum Bayar' | 'Sebagian' | 'Lunas';
 
+export type ServiceDiscipline = 'video' | 'photo' | 'design' | 'hybrid';
+
 export type VideoCategory =
   | 'Video Editing / Cinematic'
   | 'Konten Sosmed / Reels'
   | 'YouTube / Vlog'
   | 'Photo & Retouching'
+  | 'Desain CV / Dokumen'
   | 'Graphic Design / Branding'
   | 'Event, Travel & Dokumentasi'
   | 'Tanah Suci / Umrah'
@@ -161,6 +164,7 @@ export interface Project {
   clientId: string;
   namaVendor?: string; // Travel / Vendor / Brand spesifik untuk proyek ini (klien bisa ambil job dari berbagai travel)
   judulProyek: string;
+  jenisLayanan?: ServiceDiscipline;
   kategoriVideo: VideoCategory;
   skemaPembayaran: BillingScheme;
   opsiBayarSatuan?: OneTimePaymentOption;
@@ -168,6 +172,8 @@ export interface Project {
   namaPaketSnapshot?: string;
   rasio: AspectRatio;
   resolusi: VideoResolution;
+  formatMedia?: string; // Ukuran / orientasi untuk desain atau foto (cth. A4 / CV, Feed 4:5, Portrait 4:5)
+  formatOutput?: string; // Output file untuk desain atau foto (cth. PDF Siap Cetak, PNG / JPG HD, JPG Full-Res HD)
   linkRawFootage: string;
   briefCatatan: string;
   requestMusik: string;

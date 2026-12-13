@@ -4,7 +4,8 @@
 - **Name:** Ruma Diary Studio
 - **Discipline:** Photo, Video, dan Graphic Design
 - **Monogram Mark:** Warm Cream (`#FBEDD6`) architectural arch (`R`) + house (`Ruma`) + inner studio lens dot on Deep Burgundy (`#500410`), dynamically harmonized with the user's chosen Theme Accent color.
-- **Role:** Personal creative studio workspace, project pipeline tracker, and automated per-client PDF invoicing app.
+- **Role:** Personal creative studio workspace, service-aware project tracker (Video, Photo, Graphic Design / CV), revenue database, and per-client PDF invoicing app.
+- **Copywriting Standard:** Concise, quiet human Indonesian copy with zero em dashes (R-02), no promotional buzzwords, and no unnecessary system meta-labels like "otomatis".
 - **Visual Language:** Modern Apple HIG (macOS Sequoia + iOS) combined with subtle Apple Spatial 3D (visionOS) depth on the flagship Studio Stage and modal layers.
 
 ## Design Dials
@@ -61,6 +62,8 @@ Neutral Apple base + **1 deliberate brand accent** (Default: **Ruma Burgundy `#5
 - **Elevation:** Flat hairline borders for base cards; soft elevation shadow strictly reserved for floating modals, mobile bottom bar, and the 3D Spatial Stage.
 
 ## Signature 3D Spatial Motif
-- **Real-Time 3D Studio & Revenue Vault Engine (`Studio3DCanvas.tsx` + `SpatialStage3D.tsx`):** Custom HiDPI 3D perspective projection engine with Painter's-algorithm Z-sorting, dual studio Phong specular lighting, interleaved orbital aperture rings, orbiting 3D creative cubes (Photo/Video/Graphic Design), 3D stepped octagonal revenue vault prisms, 360-degree mouse/touch drag-to-orbit with inertia, keyboard arrow controls, plus explicit Pause/Play, Reset, and Flat (`3D Aktif / Datar`) controls honoring `prefers-reduced-motion`.
+- **Real-Time 3D Studio & Revenue Vault Engine (`Studio3DCanvas.tsx`, `SpatialStage3D.tsx`, `FinanceVaultStage3D.tsx`):** Custom HiDPI 3D perspective projection engine with Painter's-algorithm Z-sorting, dual studio Phong specular lighting, unified beveled Crystal Monolith geometry, interleaved orbital aperture rings, and 3 orbiting creative cubes. Desktop supports 360-degree drag-to-orbit + keyboard arrow controls; mobile uses autonomous smooth orbit with scroll passthrough plus Pause/Play and Flat (`3D Aktif / Datar`) toggles honoring `prefers-reduced-motion`.
+- **Interactive Circular Avatar Cropper (`AvatarCropModal.tsx`):** Client profile photo framing with drag, pinch/wheel zoom, zoom slider, and single-tap nudge controls (WCAG 2.5.7) before applying.
+- **Service-Aware Project Form (`ProjectFormSheet.tsx` + `projectSpecs.ts`):** Adapts media format, output options, and material links per discipline (`Video`, `Foto`, `Desain`, `Video + Foto`) so graphic design / CV projects show paper/canvas size (`A4 / CV`, `4:5`, `1:1`, `Custom`) and print/digital outputs instead of video specs.
 - **Physical 3D Spatial Slab Cards (`SpatialCard3D.tsx`):** Tactile CSS 3D cards (`perspective: 1100px`, `preserve-3d`, machined bevel thickness, pointer-driven tilt + directional specular sheen, and `translateZ(16px / 30px)` pop-out depth layers) across Dashboard, Finance Database, and Invoices.
 - **Database Keuangan & 3D Isometric Bar Chart (`FinancePage.tsx` + `RevenueBarChart3D.tsx`):** Dedicated accounting workspace (`/finance`) aggregating deduplicated revenue from projects (Per-Proyek, Bulanan Retainer, Kontrak Termin) and standalone manual invoices across **Harian**, **Mingguan**, **Bulanan**, and **Tahunan** horizons, rendered via interactive 3D extruded isometric columns with period paging, category/client breakdowns, 1-click payment completion, and UTF-8 Excel-ready CSV export.

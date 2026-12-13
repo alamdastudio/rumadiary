@@ -20,12 +20,21 @@ import type {
   ProductionStatus,
   Project,
   SelectedAddon,
+  ServiceDiscipline,
   SubscriptionStatus,
   VideoCategory,
   VideoResolution,
 } from '../../types';
 import { computeAddonSubtotal, recalculateFinance } from '../../utils/finance';
 import { formatIDR, getTodayISO, normalizeWhatsAppNumber } from '../../utils/format';
+import {
+  getDefaultMediaSpec,
+  getDisciplineConfig,
+  inferDisciplineFromCategory,
+  inferDisciplineFromPackageName,
+  inferProjectDiscipline,
+  SERVICE_DISCIPLINES,
+} from '../../utils/projectSpecs';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { SheetModal } from '../ui/SheetModal';
 import { PaymentStatusBadge } from '../ui/StatusBadge';
@@ -76,6 +85,7 @@ export function ProjectFormSheet({
 
   // Project fields
   const [judulProyek, setJudulProyek] = useState('');
+  const [jenisLayanan, setJenisLayanan] = useState<ServiceDiscipline>('video');
   const [kategoriVideo, setKategoriVideo] =
     useState<VideoCategory>('Konten Sosmed / Reels');
   const [skemaPembayaran, setSkemaPembayaran] =
@@ -88,6 +98,9 @@ export function ProjectFormSheet({
   const [paketId, setPaketId] = useState('');
   const [rasio, setRasio] = useState<AspectRatio>('9:16');
   const [resolusi, setResolusi] = useState<VideoResolution>('4K');
+  const [formatMedia, setFormatMedia] = useState('A4 / CV');
+  const [customFormatMedia, setCustomFormatMedia] = useState('');
+  const [formatOutput, setFormatOutput] = useState('PDF Siap Cetak');
   const [tanggalOrder, setTanggalOrder] = useState(getTodayISO());
   const [deadline, setDeadline] = useState(addDaysISO(getTodayISO(), 4));
   const [status, setStatus] = useState<ProductionStatus>('Antrean');
@@ -121,10 +134,15 @@ export function ProjectFormSheet({
     const today = getTodayISO();
 
     if (initialProject) {
+      const inferredDiscipline = inferProjectDiscipline(initialProject);
+      const discCfg = getDisciplineConfig(inferredDiscipline);
+      const defaults = getDefaultMediaSpec(inferredDiscipline);
+
       setClientMode('existing');
       setClientId(initialProject.clientId);
       setNamaVendor(initialProject.namaVendor || '');
       setJudulProyek(initialProject.judulProyek);
+      setJenisLayanan(inferredDiscipline);
       setKategoriVideo(initialProject.kategoriVideo || 'Lainnya');
       setSkemaPembayaran(initialProject.skemaPembayaran || 'Per-Proyek');
       setOpsiBayarSatuan(initialProject.opsiBayarSatuan || 'Bayar Penuh di Akhir');
@@ -134,6 +152,19 @@ export function ProjectFormSheet({
       setPaketId(initialProject.paketId);
       setRasio(initialProject.rasio);
       setResolusi(initialProject.resolusi);
+      const savedMedia = initialProject.formatMedia?.trim() || defaults.formatMedia;
+      if (
+        inferredDiscipline === 'design' &&
+        savedMedia &&
+        !discCfg.mediaPresets.includes(savedMedia)
+      ) {
+        setFormatMedia('Custom');
+        setCustomFormatMedia(savedMedia);
+      } else {
+        setFormatMedia(savedMedia);
+        setCustomFormatMedia('');
+      }
+      setFormatOutput(initialProject.formatOutput?.trim() || defaults.formatOutput);
       setTanggalOrder(initialProject.tanggalOrder);
       setDeadline(initialProject.deadline);
       setStatus(initialProject.status);
@@ -182,7 +213,7 @@ export function ProjectFormSheet({
             ]
       );
     } else {
-      const defaultPkg = settings.packages[1] || settings.packages[0];
+      const defaultPkg = settings.packages[0];
       setClientMode(clients.length > 0 ? 'existing' : 'new');
       setClientId(clients[0]?.id || '');
       setNamaVendor('');
@@ -193,6 +224,7 @@ export function ProjectFormSheet({
       setNewClientSumber('Instagram');
 
       setJudulProyek('');
+      setJenisLayanan('video');
       setKategoriVideo('Konten Sosmed / Reels');
       setSkemaPembayaran('Per-Proyek');
       setOpsiBayarSatuan('Bayar Penuh di Akhir');
@@ -201,6 +233,9 @@ export function ProjectFormSheet({
       setPaketId(defaultPkg?.id || '');
       setRasio(defaultPkg?.rasioDefault || '9:16');
       setResolusi('4K');
+      setFormatMedia('A4 / CV');
+      setCustomFormatMedia('');
+      setFormatOutput('PDF Siap Cetak');
       setTanggalOrder(today);
       setDeadline(addDaysISO(today, 4));
       setStatus('Antrean');
@@ -250,13 +285,80 @@ export function ProjectFormSheet({
     }
   }, [open, initialProject, clients, settings.packages]);
 
+  const activeDisciplineCfg = useMemo(
+    () => getDisciplineConfig(jenisLayanan),
+    [jenisLayanan]
+  );
+
+  const handleSelectDiscipline = (next: ServiceDiscipline) => {
+    setJenisLayanan(next);
+    const nextCfg = getDisciplineConfig(next);
+    const defaults = getDefaultMediaSpec(next);
+
+    if (!nextCfg.recommendedCategories.includes(kategoriVideo)) {
+      setKategoriVideo(nextCfg.defaultCategory);
+    }
+
+    if (next === 'design' || next === 'photo') {
+      setFormatMedia(defaults.formatMedia);
+      setCustomFormatMedia('');
+      setFormatOutput(defaults.formatOutput);
+    } else {
+      setRasio(defaults.rasio);
+      setResolusi(defaults.resolusi);
+    }
+
+    if (!isEditing) {
+      if (next === 'design') {
+        setPaketId('');
+      } else {
+        const matchedPkg = settings.packages.find(
+          (p) => inferDisciplineFromPackageName(p.nama) === next
+        );
+        if (matchedPkg) {
+          setPaketId(matchedPkg.id);
+          setHargaDasar(matchedPkg.harga);
+          setRasio(matchedPkg.rasioDefault);
+          setKuotaRevisi(matchedPkg.kuotaRevisi);
+        }
+      }
+    }
+  };
+
+  const handleCategoryChange = (nextCategory: VideoCategory) => {
+    setKategoriVideo(nextCategory);
+    const inferred = inferDisciplineFromCategory(nextCategory);
+    if (inferred && inferred !== jenisLayanan) {
+      setJenisLayanan(inferred);
+      const defaults = getDefaultMediaSpec(inferred);
+      if (inferred === 'design' || inferred === 'photo') {
+        setFormatMedia(defaults.formatMedia);
+        setCustomFormatMedia('');
+        setFormatOutput(defaults.formatOutput);
+        if (!isEditing && inferred === 'design') {
+          setPaketId('');
+        }
+      }
+    }
+  };
+
   const handleSelectPackage = (newPkgId: string) => {
     setPaketId(newPkgId);
+    if (!newPkgId) return;
     const pkg = settings.packages.find((p) => p.id === newPkgId);
     if (pkg) {
       setHargaDasar(pkg.harga);
       setRasio(pkg.rasioDefault);
       setKuotaRevisi(pkg.kuotaRevisi);
+      const inferred = inferDisciplineFromPackageName(pkg.nama);
+      if (inferred && !isEditing && jenisLayanan !== 'design') {
+        setJenisLayanan(inferred);
+        if (inferred === 'photo') {
+          const defaults = getDefaultMediaSpec('photo');
+          setFormatMedia(defaults.formatMedia);
+          setFormatOutput(defaults.formatOutput);
+        }
+      }
     }
   };
 
@@ -440,25 +542,37 @@ export function ProjectFormSheet({
 
     const resolvedVendor =
       namaVendor.trim() || (clientMode === 'new' ? newClientTravel.trim() : '');
+    const resolvedFormatMedia = activeDisciplineCfg.showVideoSpecs
+      ? undefined
+      : formatMedia === 'Custom'
+        ? customFormatMedia.trim() || 'Custom'
+        : formatMedia.trim() || undefined;
+    const resolvedFormatOutput = activeDisciplineCfg.showVideoSpecs
+      ? undefined
+      : formatOutput.trim() || undefined;
+    const resolvedMusic = activeDisciplineCfg.showMusicField ? requestMusik.trim() : '';
 
     if (initialProject) {
       const patch: Partial<Omit<Project, 'id'>> = {
         clientId: resolvedClientId,
         namaVendor: resolvedVendor || undefined,
         judulProyek: judulProyek.trim(),
+        jenisLayanan,
         kategoriVideo,
         skemaPembayaran,
         opsiBayarSatuan: skemaPembayaran === 'Per-Proyek' ? opsiBayarSatuan : undefined,
         paketId,
-        namaPaketSnapshot: pkg?.nama || initialProject.namaPaketSnapshot,
+        namaPaketSnapshot: pkg?.nama || (paketId ? initialProject.namaPaketSnapshot : kategoriVideo),
         rasio,
         resolusi,
+        formatMedia: resolvedFormatMedia,
+        formatOutput: resolvedFormatOutput,
         tanggalOrder,
         deadline,
         status,
         kuotaRevisi,
         linkRawFootage: linkRawFootage.trim(),
-        requestMusik: requestMusik.trim(),
+        requestMusik: resolvedMusic,
         briefCatatan: briefCatatan.trim(),
         linkPreview: linkPreview.trim(),
         linkFinal: linkFinal.trim(),
@@ -474,13 +588,16 @@ export function ProjectFormSheet({
         clientId: resolvedClientId,
         namaVendor: resolvedVendor || undefined,
         judulProyek: judulProyek.trim(),
+        jenisLayanan,
         kategoriVideo,
         skemaPembayaran,
         opsiBayarSatuan: skemaPembayaran === 'Per-Proyek' ? opsiBayarSatuan : undefined,
         paketId,
-        namaPaketSnapshot: pkg?.nama || 'Paket Custom',
+        namaPaketSnapshot: pkg?.nama || kategoriVideo,
         rasio,
         resolusi,
+        formatMedia: resolvedFormatMedia,
+        formatOutput: resolvedFormatOutput,
         tanggalOrder,
         deadline,
         status,
@@ -488,7 +605,7 @@ export function ProjectFormSheet({
         kuotaRevisi,
         logRevisi: [],
         linkRawFootage: linkRawFootage.trim(),
-        requestMusik: requestMusik.trim(),
+        requestMusik: resolvedMusic,
         briefCatatan: briefCatatan.trim(),
         linkPreview: linkPreview.trim(),
         linkFinal: linkFinal.trim(),
@@ -775,28 +892,61 @@ export function ProjectFormSheet({
                   </div>
                 </div>
               )}
-              <p className="text-xs text-[var(--label-tertiary)]">
-                Fleksibel per proyek: jika klien menangani beberapa travel/vendor berbeda, nama travel baru otomatis tersimpan di profil klien & tampil di rincian invoice.
-              </p>
             </div>
           </div>
         </section>
 
-        {/* Section 2: Detail Proyek & Kategori Video */}
+        {/* Section 2: Detail Proyek & Spesifikasi Adaptif */}
         <section>
           <h3 className="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--label-secondary)] mb-2 px-1">
-            Detail Produksi & Kategori
+            Detail Proyek & Spesifikasi
           </h3>
           <div className="liquid-glass rounded-[22px] p-4 sm:p-5 space-y-4">
+            {/* Service Discipline Selector (adapts entire form for Video, Photo, Desain CV/Grafis, or Video+Foto) */}
             <div>
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                Judul Proyek / Kontrak *
+              <div className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
+                Jenis Layanan
+              </div>
+              <div
+                role="tablist"
+                aria-label="Pilih jenis layanan proyek"
+                className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
+              >
+                {SERVICE_DISCIPLINES.map((disc) => {
+                  const active = jenisLayanan === disc.id;
+                  return (
+                    <button
+                      key={disc.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectDiscipline(disc.id)}
+                      className={`min-h-[44px] sm:min-h-[40px] px-3 rounded-[10px] text-xs font-semibold transition-colors ${
+                        active
+                          ? 'bg-accent-solid text-white shadow-sm'
+                          : 'liquid-btn-glass text-[var(--label-secondary)] hover:text-[var(--label-primary)]'
+                      }`}
+                    >
+                      {disc.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="proj-title"
+                className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+              >
+                Judul Proyek *
               </label>
               <input
+                id="proj-title"
                 type="text"
                 value={judulProyek}
                 onChange={(e) => setJudulProyek(e.target.value)}
-                placeholder="cth. Retainer Reels Kafe / Aftermovie Event / YouTube Channel"
+                placeholder={activeDisciplineCfg.titlePlaceholder}
                 className={inputClass}
                 required
               />
@@ -804,12 +954,16 @@ export function ProjectFormSheet({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                  Kategori Layanan
+                <label
+                  htmlFor="proj-category"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                >
+                  Kategori
                 </label>
                 <select
+                  id="proj-category"
                   value={kategoriVideo}
-                  onChange={(e) => setKategoriVideo(e.target.value as VideoCategory)}
+                  onChange={(e) => handleCategoryChange(e.target.value as VideoCategory)}
                   className={inputClass}
                 >
                   {VIDEO_CATEGORIES.map((cat) => (
@@ -820,14 +974,19 @@ export function ProjectFormSheet({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                <label
+                  htmlFor="proj-package"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                >
                   Paket Referensi
                 </label>
                 <select
+                  id="proj-package"
                   value={paketId}
                   onChange={(e) => handleSelectPackage(e.target.value)}
                   className={inputClass}
                 >
+                  <option value="">Harga Custom (Tanpa Paket Tier)</option>
                   {settings.packages.map((pkg) => (
                     <option key={pkg.id} value={pkg.id}>
                       {pkg.nama} - {formatIDR(pkg.harga)}
@@ -837,7 +996,7 @@ export function ProjectFormSheet({
                 {(() => {
                   const activePkg = settings.packages.find((p) => p.id === paketId);
                   return activePkg?.deskripsiRasioDurasi ? (
-                    <p className="mt-1.5 text-[11px] text-[var(--label-secondary)] leading-snug">
+                    <p className="mt-1.5 text-xs text-[var(--label-secondary)] leading-snug">
                       {activePkg.deskripsiRasioDurasi}
                     </p>
                   ) : null;
@@ -845,48 +1004,119 @@ export function ProjectFormSheet({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                  Rasio Video
-                </label>
-                <SegmentedControl
-                  layoutId="form-rasio"
-                  size="sm"
-                  fullWidth
-                  value={rasio}
-                  onChange={setRasio}
-                  options={[
-                    { value: '9:16', label: '9:16' },
-                    { value: '16:9', label: '16:9' },
-                    { value: 'Mix', label: 'Mix' },
-                  ]}
-                />
+            {/* Adaptive Format & Output Specs: Video/Hybrid vs Desain Grafis/CV vs Foto */}
+            {activeDisciplineCfg.showVideoSpecs ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    {activeDisciplineCfg.mediaLabel}
+                  </div>
+                  <SegmentedControl
+                    layoutId="form-rasio"
+                    size="sm"
+                    fullWidth
+                    value={rasio}
+                    onChange={setRasio}
+                    options={[
+                      { value: '9:16', label: '9:16' },
+                      { value: '16:9', label: '16:9' },
+                      { value: 'Mix', label: 'Mix' },
+                    ]}
+                  />
+                </div>
+                <div>
+                  <div className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    {activeDisciplineCfg.outputLabel}
+                  </div>
+                  <SegmentedControl
+                    layoutId="form-resolusi"
+                    size="sm"
+                    fullWidth
+                    value={resolusi}
+                    onChange={setResolusi}
+                    options={[
+                      { value: '1080p', label: 'Full HD 1080p' },
+                      { value: '4K', label: 'Ultra HD 4K' },
+                    ]}
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                  Resolusi Output
-                </label>
-                <SegmentedControl
-                  layoutId="form-resolusi"
-                  size="sm"
-                  fullWidth
-                  value={resolusi}
-                  onChange={setResolusi}
-                  options={[
-                    { value: '1080p', label: 'Full HD 1080p' },
-                    { value: '4K', label: 'Ultra HD 4K' },
-                  ]}
-                />
+            ) : (
+              <div className="space-y-3.5 rounded-2xl bg-[var(--surface-secondary)] border border-[var(--border-hairline)] p-3.5">
+                <div>
+                  <div className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
+                    {activeDisciplineCfg.mediaLabel}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeDisciplineCfg.mediaPresets.map((preset) => {
+                      const active = formatMedia === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setFormatMedia(preset)}
+                          className={`min-h-[40px] sm:min-h-[36px] px-3 rounded-[10px] text-xs font-semibold transition-colors ${
+                            active
+                              ? 'bg-accent-solid text-white shadow-sm'
+                              : 'liquid-btn-glass text-[var(--label-secondary)] hover:text-[var(--label-primary)]'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {formatMedia === 'Custom' && (
+                    <input
+                      type="text"
+                      aria-label="Ukuran atau format media custom"
+                      value={customFormatMedia}
+                      onChange={(e) => setCustomFormatMedia(e.target.value)}
+                      placeholder="cth. A3 Poster, Banner 3x1m, Slide 16:9..."
+                      className={`${inputClass} mt-2`}
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <div className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
+                    {activeDisciplineCfg.outputLabel}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeDisciplineCfg.outputPresets.map((preset) => {
+                      const active = formatOutput === preset;
+                      return (
+                        <button
+                          key={preset}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setFormatOutput(preset)}
+                          className={`min-h-[40px] sm:min-h-[36px] px-3 rounded-[10px] text-xs font-semibold transition-colors ${
+                            active
+                              ? 'bg-accent-solid text-white shadow-sm'
+                              : 'liquid-btn-glass text-[var(--label-secondary)] hover:text-[var(--label-primary)]'
+                          }`}
+                        >
+                          {preset}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                <label
+                  htmlFor="proj-start-date"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                >
                   Tanggal Mulai
                 </label>
                 <input
+                  id="proj-start-date"
                   type="date"
                   value={tanggalOrder}
                   onChange={(e) => setTanggalOrder(e.target.value)}
@@ -895,12 +1125,16 @@ export function ProjectFormSheet({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                <label
+                  htmlFor="proj-deadline"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                >
                   {skemaPembayaran === 'Per-Proyek'
                     ? 'Estimasi Deadline'
                     : 'Target / Akhir Periode'}
                 </label>
                 <input
+                  id="proj-deadline"
                   type="date"
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
@@ -909,10 +1143,14 @@ export function ProjectFormSheet({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                  Kuota Revisi / Video
+                <label
+                  htmlFor="proj-revision-quota"
+                  className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                >
+                  Kuota Revisi
                 </label>
                 <input
+                  id="proj-revision-quota"
                   type="number"
                   min={0}
                   max={20}
@@ -942,29 +1180,31 @@ export function ProjectFormSheet({
 
             <div>
               <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                Link Raw Footage (Google Drive / Dropbox / Frame.io)
+                {activeDisciplineCfg.rawLinkLabel}
               </label>
               <input
                 type="url"
                 value={linkRawFootage}
                 onChange={(e) => setLinkRawFootage(e.target.value)}
-                placeholder="https://drive.google.com/drive/folders/..."
+                placeholder={activeDisciplineCfg.rawLinkPlaceholder}
                 className={inputClass}
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                Request Musik / Audio / Referensi Gaya
-              </label>
-              <input
-                type="text"
-                value={requestMusik}
-                onChange={(e) => setRequestMusik(e.target.value)}
-                placeholder="cth. Lo-fi chill, cinematic orchestral, atau audio bebas copyright"
-                className={inputClass}
-              />
-            </div>
+            {activeDisciplineCfg.showMusicField && (
+              <div>
+                <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                  Request Musik / Audio / Referensi Gaya
+                </label>
+                <input
+                  type="text"
+                  value={requestMusik}
+                  onChange={(e) => setRequestMusik(e.target.value)}
+                  placeholder="cth. Lo-fi chill, cinematic orchestral, atau audio bebas copyright"
+                  className={inputClass}
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
@@ -974,7 +1214,7 @@ export function ProjectFormSheet({
                 rows={3}
                 value={briefCatatan}
                 onChange={(e) => setBriefCatatan(e.target.value)}
-                placeholder="Highlight momen penting, tone warna, subtitle, CTA, atau guideline brand..."
+                placeholder={activeDisciplineCfg.briefPlaceholder}
                 className={inputClass}
               />
             </div>
@@ -1020,9 +1260,9 @@ export function ProjectFormSheet({
 
           <div className="liquid-glass rounded-[22px] overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-[var(--border-hairline)]">
-              <label className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
+              <div className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
                 Pilih Skema Billing
-              </label>
+              </div>
               <SegmentedControl
                 layoutId="form-billing-scheme"
                 fullWidth
@@ -1045,9 +1285,9 @@ export function ProjectFormSheet({
               <>
                 <div className="p-4 sm:p-5 space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
+                    <div className="block text-xs font-medium text-[var(--label-secondary)] mb-2">
                       Waktu Pembayaran Proyek Satuan
-                    </label>
+                    </div>
                     <SegmentedControl
                       layoutId="form-onetime-option"
                       size="sm"
@@ -1113,7 +1353,7 @@ export function ProjectFormSheet({
                                 <div className="text-[13px] font-medium text-[var(--label-primary)]">
                                   {addon.nama}
                                 </div>
-                                <div className="text-[11px] text-[var(--label-secondary)] tabular-nums">
+                                <div className="text-xs text-[var(--label-secondary)] tabular-nums">
                                   {addon.tipeHarga === 'percentage'
                                     ? `+${addon.nilai}% dari paket dasar (${formatIDR(pricePreview)})`
                                     : `${formatIDR(addon.nilai)} / ${addon.satuan}`}
@@ -1123,23 +1363,25 @@ export function ProjectFormSheet({
 
                             {isChecked && addon.supportsQty ? (
                               <div className="flex items-center gap-2 shrink-0">
-                                <div className="inline-flex items-center rounded-full liquid-btn-glass">
+                                <div className="inline-flex items-center rounded-[10px] liquid-btn-glass">
                                   <button
                                     type="button"
+                                    aria-label={`Kurangi jumlah ${addon.nama}`}
                                     onClick={() => changeAddonQty(addon.id, -1)}
-                                    className="p-1.5 text-[var(--label-secondary)] hover:text-[var(--label-primary)] cursor-pointer"
+                                    className="h-9 w-9 flex items-center justify-center text-[var(--label-secondary)] hover:text-[var(--label-primary)]"
                                   >
-                                    <Minus className="w-3 h-3" strokeWidth={2} />
+                                    <Minus className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
                                   </button>
                                   <span className="px-2 text-xs font-semibold tabular-nums">
                                     {qty}
                                   </span>
                                   <button
                                     type="button"
+                                    aria-label={`Tambah jumlah ${addon.nama}`}
                                     onClick={() => changeAddonQty(addon.id, 1)}
-                                    className="p-1.5 text-[var(--label-secondary)] hover:text-[var(--label-primary)] cursor-pointer"
+                                    className="h-9 w-9 flex items-center justify-center text-[var(--label-secondary)] hover:text-[var(--label-primary)]"
                                   >
-                                    <Plus className="w-3 h-3" strokeWidth={2} />
+                                    <Plus className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
                                   </button>
                                 </div>
                                 <span className="text-xs font-semibold text-accent tabular-nums min-w-[78px] text-right">
@@ -1179,9 +1421,9 @@ export function ProjectFormSheet({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                      <div className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
                         Status Pembayaran
-                      </label>
+                      </div>
                       <SegmentedControl
                         layoutId="form-paid-status"
                         size="sm"
@@ -1277,7 +1519,7 @@ export function ProjectFormSheet({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
                     <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
-                      Kuota Video / Bulan
+                      Kuota {activeDisciplineCfg.quotaUnitLabel} / Bulan
                     </label>
                     <input
                       type="number"
@@ -1332,7 +1574,7 @@ export function ProjectFormSheet({
                       className="h-4 w-4 accent-[var(--accent-emerald)]"
                     />
                     <span>
-                      Otomatis buat tagihan bulan berjalan di riwayat pembayaran
+                      Buat tagihan bulan berjalan di riwayat pembayaran
                     </span>
                   </label>
                 )}
@@ -1349,11 +1591,15 @@ export function ProjectFormSheet({
               <div className="p-4 sm:p-5 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
+                    <label
+                      htmlFor="proj-contract-duration"
+                      className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5"
+                    >
                       Durasi Kontrak (Bulan)
                     </label>
                     <div className="flex items-center gap-2">
                       <input
+                        id="proj-contract-duration"
                         type="number"
                         min={1}
                         max={36}
@@ -1369,7 +1615,7 @@ export function ProjectFormSheet({
                             key={m}
                             type="button"
                             onClick={() => setDurasiKontrakBulan(m)}
-                            className={`px-2.5 py-2 rounded-full text-xs font-semibold tabular-nums cursor-pointer transition ${
+                            className={`min-h-[40px] px-2.5 rounded-[10px] text-xs font-semibold tabular-nums transition ${
                               durasiKontrakBulan === m
                                 ? 'liquid-btn-primary'
                                 : 'liquid-btn-glass text-[var(--label-secondary)]'
@@ -1415,9 +1661,9 @@ export function ProjectFormSheet({
                       <button
                         type="button"
                         onClick={handleAddTerminRow}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full liquid-btn-glass text-[11px] font-semibold cursor-pointer"
+                        className="min-h-[36px] inline-flex items-center gap-1 px-3 rounded-[10px] liquid-btn-glass text-xs font-semibold"
                       >
-                        <Plus className="w-3 h-3" strokeWidth={2} />
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
                         <span>Termin</span>
                       </button>
                     </div>

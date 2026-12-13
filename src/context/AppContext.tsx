@@ -488,7 +488,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ) {
         const client = data.clients.find((c) => c.id === newProject.clientId);
         showToast(
-          `Proyek ${newProject.id} ditambahkan & otomatis masuk invoice ${client?.nama || 'klien'}.`,
+          `Proyek ${newProject.id} masuk ke tagihan ${client?.nama || 'klien'}.`,
           'success'
         );
       } else {
@@ -541,7 +541,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (getProjectBillingOverview(merged).paymentStatus !== 'Lunas') {
           const client = data.clients.find((c) => c.id === merged.clientId);
           showToast(
-            `Proyek selesai dikerjakan! Tagihan otomatis ditambahkan ke invoice ${client?.nama || 'klien'}.`,
+            `Proyek selesai. Tagihan ditambahkan ke invoice ${client?.nama || 'klien'}.`,
             'success'
           );
         }
@@ -572,7 +572,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (getProjectBillingOverview(updatedProject).paymentStatus !== 'Lunas') {
           const client = data.clients.find((c) => c.id === existing.clientId);
           showToast(
-            `Proyek selesai dikerjakan! Tagihan otomatis masuk ke invoice ${client?.nama || 'klien'}.`,
+            `Proyek selesai. Tagihan ${client?.nama || 'klien'} telah dicatat di halaman Invoice.`,
             'success'
           );
           return;
@@ -606,7 +606,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }),
         })
       );
-      showToast('Pembayaran ditandai Lunas & invoice diperbarui otomatis.', 'success');
+      showToast('Pembayaran ditandai Lunas.', 'success');
     },
     [showToast]
   );

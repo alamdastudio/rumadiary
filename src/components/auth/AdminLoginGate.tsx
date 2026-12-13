@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
-  ArrowRight,
   Clock,
   Eye,
   EyeOff,
@@ -10,7 +9,6 @@ import {
   Lock,
   Monitor,
   Moon,
-  ShieldCheck,
   Sun,
   User,
 } from 'lucide-react';
@@ -231,16 +229,12 @@ export function AdminLoginGate({ children }: AdminLoginGateProps) {
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-semibold">
-                  <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2.1} />
-                  <span>Login as Administrator</span>
-                </div>
+              <div className="space-y-1">
                 <h1 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-[var(--label-primary)] leading-tight">
                   {settings.studio.namaStudio}
                 </h1>
-                <p className="text-[13px] text-[var(--label-secondary)] leading-relaxed max-w-[320px] mx-auto">
-                  Ruang kerja ini diproteksi. Masuk dengan akun Administrator untuk membuka data proyek, klien, invoice, dan keuangan.
+                <p className="text-[13px] text-[var(--label-secondary)] leading-relaxed max-w-[300px] mx-auto">
+                  Masuk dengan akun Administrator untuk membuka ruang kerja.
                 </p>
               </div>
             </div>
@@ -320,7 +314,7 @@ export function AdminLoginGate({ children }: AdminLoginGateProps) {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 rounded-[9px] flex items-center justify-center text-[var(--label-tertiary)] hover:text-[var(--label-primary)] transition-colors"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-11 w-11 sm:h-9 sm:w-9 rounded-[9px] flex items-center justify-center text-[var(--label-tertiary)] hover:text-[var(--label-primary)] transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" aria-hidden="true" strokeWidth={1.85} />
@@ -354,14 +348,11 @@ export function AdminLoginGate({ children }: AdminLoginGateProps) {
                       ? `Terkunci (${cooldownSec} dtk)`
                       : 'Masuk sebagai Administrator'}
                 </span>
-                {!submitting && cooldownSec === 0 && (
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" strokeWidth={2.1} />
-                )}
               </button>
             </form>
 
             {/* Reassuring Privacy Footer Note */}
-            <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[var(--label-tertiary)]">
+            <div className="pt-3 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-1.5 text-xs text-[var(--label-tertiary)]">
               <span>Proteksi Akses Studio</span>
               <span>Ubah sandi di menu Pengaturan</span>
             </div>

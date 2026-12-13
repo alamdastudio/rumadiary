@@ -129,7 +129,7 @@ export function SpatialStage3D({
 
           {/* Floating top-left live progress pill */}
           <div className="pointer-events-none absolute top-2.5 left-2.5 sm:top-3 sm:left-3 rounded-[10px] bg-black/55 border border-white/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
-            <div className="text-[11px] sm:text-xs text-[#B4BAC6]">Progres</div>
+            <div className="text-xs text-[#B4BAC6]">Progres</div>
             <div
               className="text-[14px] sm:text-[15px] font-bold tabular-nums leading-tight"
               style={{ color: 'var(--accent-text-dark, #34D399)' }}
@@ -140,7 +140,7 @@ export function SpatialStage3D({
 
           {/* Floating top-right active project counter */}
           <div className="pointer-events-none absolute top-2.5 right-2.5 sm:top-3 sm:right-3 rounded-[10px] bg-black/55 border border-white/12 px-2.5 py-1 sm:px-3 sm:py-1.5 text-right">
-            <div className="text-[11px] sm:text-xs text-[#B4BAC6]">Aktif</div>
+            <div className="text-xs text-[#B4BAC6]">Aktif</div>
             <div className="text-[14px] sm:text-[15px] font-bold text-white tabular-nums leading-tight">
               {activeProjects} proyek
             </div>
@@ -150,13 +150,13 @@ export function SpatialStage3D({
         {/* Layer 3 (Z = 48px): Floating Elevated Telemetry Dock */}
         <div className="spatial-layer-3 relative grid grid-cols-3 gap-1.5 sm:gap-2 pt-1">
           <div className="rounded-xl bg-white/[0.08] border border-white/12 px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.65)] min-w-0">
-            <div className="text-[11px] sm:text-xs text-[#B4BAC6] leading-tight">Total</div>
+            <div className="text-xs text-[#B4BAC6] leading-tight">Total</div>
             <div className="mt-0.5 text-[14px] sm:text-[15px] font-semibold text-white tabular-nums">
               {totalProjects}
             </div>
           </div>
           <div className="rounded-xl bg-white/[0.08] border border-white/12 px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.65)] min-w-0">
-            <div className="text-[11px] sm:text-xs text-[#B4BAC6] leading-tight">Lunas</div>
+            <div className="text-xs text-[#B4BAC6] leading-tight">Lunas</div>
             <div
               className="mt-0.5 text-[14px] sm:text-[15px] font-semibold tabular-nums"
               style={{ color: 'var(--accent-text-dark, #34D399)' }}
@@ -165,7 +165,7 @@ export function SpatialStage3D({
             </div>
           </div>
           <div className="rounded-xl bg-white/[0.08] border border-white/12 px-2.5 py-2 sm:px-3 sm:py-2.5 shadow-[0_12px_24px_-10px_rgba(0,0,0,0.65)] min-w-0">
-            <div className="text-[11px] sm:text-xs text-[#B4BAC6] leading-tight">Tagihan</div>
+            <div className="text-xs text-[#B4BAC6] leading-tight">Tagihan</div>
             <div className="mt-0.5 text-[14px] sm:text-[15px] font-semibold text-white tabular-nums leading-tight">
               {unpaidInvoicesCount === 0 ? 'Lunas' : `${unpaidInvoicesCount} klien`}
             </div>

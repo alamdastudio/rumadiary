@@ -9,6 +9,7 @@ interface SheetModalProps {
   subtitle?: string;
   variant?: 'sheet' | 'modal';
   maxWidthClass?: string;
+  zIndexClass?: string;
   headerActions?: React.ReactNode;
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -20,6 +21,7 @@ export function SheetModal({
   title,
   subtitle,
   maxWidthClass = 'max-w-xl',
+  zIndexClass = 'z-50',
   headerActions,
   footer,
   children,
@@ -45,7 +47,7 @@ export function SheetModal({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className="fixed inset-0 z-50 flex items-center justify-center print:static print:block"
+          className={`fixed inset-0 ${zIndexClass} flex items-center justify-center print:static print:block`}
         >
           {/* Dimmed Blur Scrim (2 of 2 allowed translucent materials) */}
           <motion.div
@@ -83,7 +85,7 @@ export function SheetModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Tutup dialog"
-                    className="h-10 w-10 sm:h-9 sm:w-9 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-secondary)]"
+                    className="h-11 w-11 sm:h-9 sm:w-9 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-secondary)]"
                   >
                     <X className="w-4 h-4" aria-hidden="true" strokeWidth={1.85} />
                   </button>

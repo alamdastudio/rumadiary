@@ -100,7 +100,7 @@ export function StudioClock({ variant = 'sidebar' }: StudioClockProps) {
   if (variant === 'mobile-inline') {
     return (
       <span
-        className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--label-secondary)] tabular-nums leading-tight"
+        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--label-secondary)] tabular-nums leading-tight"
         aria-label={`Jam saat ini ${hh}:${mm}, ${phase}`}
       >
         <span className="font-semibold text-accent">
@@ -171,7 +171,7 @@ export function StudioClock({ variant = 'sidebar' }: StudioClockProps) {
           aria-expanded={timerOpen}
           aria-label="Buka pengingat sesi fokus"
           title="Timer Fokus"
-          className={`h-9 w-9 rounded-[10px] flex items-center justify-center shrink-0 transition-colors ${
+          className={`h-11 w-11 sm:h-9 sm:w-9 rounded-[10px] flex items-center justify-center shrink-0 transition-colors ${
             timerRunning || timerOpen
               ? 'bg-accent-soft text-accent'
               : 'liquid-btn-glass text-[var(--label-secondary)] hover:text-[var(--label-primary)]'
@@ -210,7 +210,7 @@ export function StudioClock({ variant = 'sidebar' }: StudioClockProps) {
                   type="button"
                   onClick={() => setTimerRunning((r) => !r)}
                   aria-label={timerRunning ? 'Jeda timer' : 'Lanjutkan timer'}
-                  className="h-8 w-8 rounded-[8px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-[10px] sm:rounded-[8px] liquid-btn-glass flex items-center justify-center text-[var(--label-primary)]"
                 >
                   {timerRunning ? (
                     <Pause className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
@@ -225,7 +225,7 @@ export function StudioClock({ variant = 'sidebar' }: StudioClockProps) {
                     setRemainingSec(0);
                   }}
                   aria-label="Reset timer fokus"
-                  className="h-8 w-8 rounded-[8px] liquid-btn-glass flex items-center justify-center text-[var(--label-secondary)]"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-[10px] sm:rounded-[8px] liquid-btn-glass flex items-center justify-center text-[var(--label-secondary)]"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
                 </button>

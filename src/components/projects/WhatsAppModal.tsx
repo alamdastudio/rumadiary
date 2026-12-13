@@ -158,7 +158,7 @@ export function WhatsAppModal({
                   key={tpl.key}
                   type="button"
                   onClick={() => handleSelectTemplate(tpl.key)}
-                  className={`text-left rounded-[20px] p-3.5 transition active:scale-[0.99] cursor-pointer ${
+                  className={`text-left rounded-2xl p-3.5 transition active:scale-[0.99] ${
                     active
                       ? 'liquid-glass border-accent-ring ring-2 ring-[var(--accent-soft)]'
                       : 'liquid-glass-subtle hover:bg-white/65 dark:hover:bg-white/[0.08]'
@@ -175,6 +175,7 @@ export function WhatsAppModal({
                       {tpl.label}
                     </span>
                     <span
+                      aria-hidden="true"
                       className={`h-2 w-2 rounded-full shrink-0 ${
                         active
                           ? 'bg-accent-solid'
@@ -182,7 +183,7 @@ export function WhatsAppModal({
                       }`}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-[var(--label-secondary)] leading-snug">
+                  <p className="mt-1 text-xs text-[var(--label-secondary)] leading-snug">
                     {tpl.deskripsi}
                   </p>
                 </button>
@@ -193,27 +194,28 @@ export function WhatsAppModal({
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--label-secondary)]">
-              Pratinjau & Edit Pesan
+            <label
+              htmlFor="wa-message-textarea"
+              className="text-xs font-semibold text-[var(--label-secondary)]"
+            >
+              Isi Pesan
             </label>
             <button
               type="button"
               onClick={() => setMessage(buildFilled(selectedKey))}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--label-secondary)] hover:text-[var(--label-primary)] cursor-pointer"
+              className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] text-xs font-medium text-[var(--label-secondary)] hover:text-[var(--label-primary)]"
             >
-              <RotateCcw className="w-3 h-3" strokeWidth={1.75} />
-              Isi Ulang Otomatis
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.75} />
+              <span>Reset Isi</span>
             </button>
           </div>
           <textarea
+            id="wa-message-textarea"
             rows={7}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full rounded-[20px] liquid-input p-4 text-[14px] leading-relaxed"
+            className="w-full rounded-xl liquid-input p-3.5 text-[15px] sm:text-[14px] leading-relaxed"
           />
-          <p className="mt-1.5 text-[11px] text-[var(--label-tertiary)]">
-            Variabel proyek, periode tagihan, nominal rupiah, dan link tracking telah terisi otomatis.
-          </p>
         </div>
       </div>
     </SheetModal>

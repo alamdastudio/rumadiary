@@ -60,10 +60,10 @@ export function RevenueBarChart3D({
       <div className="rounded-[14px] bg-[var(--surface-well)] border border-[var(--border-subtle)] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="min-w-0">
           <div className="text-xs font-medium text-[var(--label-secondary)]">
-            {selectedBucketKey ? 'Periode Dipilih (Klik lagi untuk reset)' : 'Detail Periode Disorot'}
+            {selectedBucketKey ? 'Periode Dipilih' : 'Periode Disorot'}
           </div>
           <div className="text-[14px] font-semibold text-[var(--label-primary)] truncate">
-            {inspectedBucket ? inspectedBucket.fullLabel : 'Belum ada transaksi'}
+            {inspectedBucket ? inspectedBucket.fullLabel : 'Belum ada data'}
           </div>
         </div>
 
@@ -307,7 +307,7 @@ export function RevenueBarChart3D({
             </span>
           </div>
           <span className="text-[var(--label-tertiary)]">
-            Klik batang 3D untuk memfilter tabel transaksi di bawah
+            Ketuk batang untuk filter riwayat
           </span>
         </div>
       </div>

@@ -9,6 +9,7 @@ import type {
 } from '../../types';
 import { getContractSummary } from '../../utils/finance';
 import { formatDateID, formatIDR, formatWhatsAppDisplay } from '../../utils/format';
+import { formatProjectSpecLabel } from '../../utils/projectSpecs';
 import {
   buildPayloadFromProject,
   buildWhatsAppBillingMessage,
@@ -156,7 +157,7 @@ export function InvoiceView({
         </div>
       )}
 
-      {/* Apple Digital Receipt Surface — Always crisp white paper for print & screenshot clarity */}
+      {/* Apple Digital Receipt Surface: always crisp white paper for print & screenshot clarity */}
       <article className="print-only-container bg-white text-[#1D1D1F] rounded-[24px] border border-black/[0.08] shadow-[0_2px_18px_rgba(0,0,0,0.08)] overflow-hidden max-w-2xl mx-auto">
         <div className="h-1.5 bg-[var(--accent-emerald)]" />
 
@@ -257,7 +258,7 @@ export function InvoiceView({
                         Retainer Bulanan - Periode {retainerEntry.periode}
                       </div>
                       <div className="text-xs text-[#636366] mt-0.5">
-                        {project.kategoriVideo} · Kuota {project.retainer.kuotaVideoBulanan} Video/Bulan ({project.rasio} · {project.resolusi})
+                        {project.kategoriVideo} · Kuota {project.retainer.kuotaVideoBulanan} / Bulan ({formatProjectSpecLabel(project)})
                       </div>
                     </td>
                     <td className="py-3.5 px-3 text-center text-[#515154] tabular-nums">
@@ -273,12 +274,12 @@ export function InvoiceView({
                       <div className="font-medium text-[#1D1D1F]">
                         {terminEntry.namaTermin}
                       </div>
-                      <div className="text-xs text-[#86868B] mt-0.5">
+                      <div className="text-xs text-[#515154] mt-0.5">
                         Bagian dari Kontrak {project.kontrak.durasiKontrakBulan} Bulan (Total Nilai Kontrak:{' '}
                         {formatIDR(contractSummary.totalNilai)}) · {project.kategoriVideo}
                       </div>
                     </td>
-                    <td className="py-3.5 px-3 text-center text-[#6E6E73] tabular-nums">
+                    <td className="py-3.5 px-3 text-center text-[#515154] tabular-nums">
                       {terminIndex + 1}/{project.kontrak.daftarTermin.length}
                     </td>
                     <td className="py-3.5 px-4 text-right font-medium text-[#1D1D1F] tabular-nums">
@@ -290,13 +291,13 @@ export function InvoiceView({
                     <tr>
                       <td className="py-3.5 px-4">
                         <div className="font-medium text-[#1D1D1F]">
-                          {pkg?.nama || project.namaPaketSnapshot || 'Paket Editing Video'}
+                          {pkg?.nama || project.namaPaketSnapshot || project.kategoriVideo}
                         </div>
-                        <div className="text-xs text-[#86868B] mt-0.5">
-                          {project.kategoriVideo} · {project.rasio} ({project.resolusi}) · Kuota Revisi {project.kuotaRevisi}x
+                        <div className="text-xs text-[#515154] mt-0.5">
+                          {project.kategoriVideo} · {formatProjectSpecLabel(project)} · Kuota Revisi {project.kuotaRevisi}x
                         </div>
                       </td>
-                      <td className="py-3.5 px-3 text-center text-[#6E6E73] tabular-nums">
+                      <td className="py-3.5 px-3 text-center text-[#515154] tabular-nums">
                         1
                       </td>
                       <td className="py-3.5 px-4 text-right font-medium text-[#1D1D1F] tabular-nums">
@@ -308,7 +309,7 @@ export function InvoiceView({
                       <tr key={addon.addonId}>
                         <td className="py-3 px-4">
                           <div className="font-medium text-[#1D1D1F]">{addon.nama}</div>
-                          <div className="text-xs text-[#86868B]">
+                          <div className="text-xs text-[#515154]">
                             {addon.tipeHarga === 'percentage'
                               ? `Tambahan +${addon.nilai}% paket dasar`
                               : `${formatIDR(addon.nilai)} / ${addon.satuan}`}

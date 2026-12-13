@@ -159,16 +159,15 @@ export function DashboardPage() {
               <span className="hidden lg:inline">Ringkasan Studio</span>
             </h1>
 
-            {/* Mobile subtle human greeting line (no "Ringkasan Studio" label) */}
             <p className="lg:hidden text-[13px] text-[var(--label-secondary)] leading-relaxed">
-              Semoga harimu tenang, penuh makna, dan dimudahkan setiap langkahnya.
+              Semoga harimu tenang dan produktif.
             </p>
 
             {/* Desktop-only live status summary */}
             <p className="hidden lg:block text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
               {stats.totalCount === 0 ? (
                 <>
-                  Workspace <strong>{settings.studio.namaStudio}</strong> ({settings.studio.tagline}) siap digunakan. Tambahkan proyek pertama untuk mulai melacak progres dan invoice otomatis.
+                  Ruang kerja <strong>{settings.studio.namaStudio}</strong> siap dipakai. Tambahkan proyek pertama untuk mulai mencatat progres dan tagihan.
                 </>
               ) : (
                 <>
@@ -252,7 +251,7 @@ export function DashboardPage() {
               <p className="spatial-pop-1 mt-2 text-xs text-[var(--label-tertiary)] tabular-nums">
                 {stats.upcomingBills.length > 0
                   ? `${stats.upcomingBills.length} jadwal tagihan berjalan`
-                  : 'Otomatis masuk invoice saat proyek selesai'}
+                  : 'Belum ada jadwal tagihan'}
               </p>
             </SpatialCard3D>
 

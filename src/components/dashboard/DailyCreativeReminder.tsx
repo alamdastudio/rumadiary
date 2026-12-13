@@ -85,7 +85,7 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
             type="button"
             onClick={() => setOffset((n) => n + 1)}
             aria-label="Ganti kutipan penyemangat hari ini"
-            className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
+            className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
             <span>Kutipan Lain</span>
@@ -147,7 +147,7 @@ export function DailyMotivationPulse({ variant = 'default' }: DailyMotivationPul
           type="button"
           onClick={() => setOffset((n) => n + 1)}
           aria-label="Ganti kutipan penyemangat hari ini"
-          className="min-h-[34px] inline-flex items-center gap-1.5 px-2.5 rounded-[9px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
+          className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-semibold text-[var(--label-secondary)] hover:text-[var(--label-primary)] shrink-0"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
           <span>Kutipan Lain</span>
@@ -445,7 +445,7 @@ export function DailyStudioReminderCard({
                   type="button"
                   onClick={() => removeTask(task.id)}
                   aria-label={`Hapus pengingat ${task.text}`}
-                  className="h-8 w-8 rounded-[8px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[var(--label-tertiary)] hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center shrink-0"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-[10px] sm:rounded-[8px] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] text-[var(--label-tertiary)] hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center shrink-0"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.8} />
                 </button>
@@ -460,7 +460,7 @@ export function DailyStudioReminderCard({
 
         {tasks.length > 0 && doneCount === tasks.length && (
           <div className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-xs font-semibold text-accent">
-            Seluruh target harian tuntas! Kerja bagus hari ini, pertahankan energi kreatif Anda.
+            Semua target hari ini sudah selesai.
           </div>
         )}
       </div>

@@ -27,6 +27,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { getContractSummary } from '../utils/finance';
 import { formatDateID, formatIDR } from '../utils/format';
+import { formatProjectSpecLabel } from '../utils/projectSpecs';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export function PublicTrackingPage() {
@@ -39,7 +40,7 @@ export function PublicTrackingPage() {
 
   if (!project) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center p-5">
+      <div className="relative min-h-[100dvh] flex items-center justify-center p-5">
         <LiquidBackdrop />
         <div className="max-w-md w-full liquid-glass-strong liquid-specular rounded-[30px] p-8 text-center">
           <div className="relative z-10 h-12 w-12 rounded-2xl liquid-glass-subtle text-[var(--label-secondary)] flex items-center justify-center mx-auto mb-4">
@@ -108,7 +109,7 @@ export function PublicTrackingPage() {
   );
 
   return (
-    <div className="relative min-h-screen text-[var(--label-primary)] py-6 sm:py-10 px-4">
+    <div className="relative min-h-[100dvh] text-[var(--label-primary)] py-6 sm:py-10 px-4">
       <LiquidBackdrop />
 
       <motion.div
@@ -162,7 +163,7 @@ export function PublicTrackingPage() {
                 {client?.namaTravel ? ` · ${client.namaTravel}` : ''}
               </p>
               <p className="mt-0.5 text-xs text-white/70">
-                {project.kategoriVideo} · {pkg?.nama || project.namaPaketSnapshot} ({project.rasio} · {project.resolusi})
+                {project.kategoriVideo} · {pkg?.nama || project.namaPaketSnapshot} ({formatProjectSpecLabel(project)})
               </p>
             </div>
 
@@ -352,7 +353,7 @@ export function PublicTrackingPage() {
                       Unduh Master Final
                     </div>
                     <div className="text-xs text-white/85">
-                      Resolusi penuh ({project.resolusi}) tanpa watermark
+                      File master final ({formatProjectSpecLabel(project)}) tanpa watermark
                     </div>
                   </div>
                 </div>
@@ -370,7 +371,7 @@ export function PublicTrackingPage() {
                     File Master Final Terkunci
                   </div>
                   <p className="mt-1 text-xs text-[var(--label-secondary)] leading-relaxed">
-                    Tautan unduh file master final (resolusi penuh tanpa watermark) akan terbuka otomatis setelah pelunasan sisa tagihan sebesar{' '}
+                    Tautan unduh file master final (resolusi penuh tanpa watermark) dapat diakses setelah pelunasan sisa tagihan sebesar{' '}
                     <strong className="text-[var(--label-primary)] tabular-nums">
                       {formatIDR(project.keuangan.sisaTagihan)}
                     </strong>{' '}
@@ -477,7 +478,7 @@ export function PublicTrackingPage() {
                           {step}
                         </span>
                         {isCurrent && (
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.05em] px-2 py-0.5 rounded-full bg-accent-soft text-accent">
+                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-accent-soft text-accent">
                             Saat Ini
                           </span>
                         )}

@@ -91,7 +91,7 @@ export function InstallAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-full liquid-btn-glass text-xs font-semibold cursor-pointer"
+            className="min-h-[44px] sm:min-h-[38px] px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold"
           >
             Tutup
           </button>
@@ -99,9 +99,9 @@ export function InstallAppModal({
             <button
               type="button"
               onClick={handleInstallClick}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full liquid-btn-primary text-xs font-semibold cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-5 rounded-[10px] liquid-btn-primary text-xs font-semibold"
             >
-              <Download className="w-3.5 h-3.5" strokeWidth={2} />
+              <Download className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
               <span>Install Sekarang</span>
             </button>
           )}
@@ -124,71 +124,67 @@ export function InstallAppModal({
               {settings.studio.tagline}
             </div>
             <div className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-accent">
-              <Smartphone className="w-3 h-3" strokeWidth={1.75} />
-              <span>Progressive Web App (iOS & Android)</span>
+              <Smartphone className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.75} />
+              <span>Aplikasi Web (iOS & Android)</span>
             </div>
           </div>
         </div>
 
         {isInstalled ? (
           <div className="rounded-2xl bg-emerald-500/12 border border-emerald-500/25 p-4 flex items-center gap-3 text-xs text-emerald-800 dark:text-emerald-200">
-            <CheckCircle2 className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+            <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" strokeWidth={1.75} />
             <span>
-              Ruma Diary Studio sudah terpasang dan sedang berjalan dalam mode aplikasi layar penuh.
+              Ruma Diary Studio sudah terpasang di layar utama perangkat ini.
             </span>
           </div>
         ) : canNativeInstall ? (
           <div className="rounded-2xl liquid-glass-subtle p-4 text-xs text-[var(--label-secondary)] leading-relaxed">
-            Perangkat Anda mendukung pemasangan instan. Tekan tombol{' '}
-            <strong className="text-[var(--label-primary)]">Install Sekarang</strong> di bawah untuk menambahkan ikon <strong>Ruma Diary Studio</strong> langsung ke Home Screen.
+            Tekan tombol Install Sekarang untuk menambahkan ikon Ruma Diary Studio ke layar utama.
           </div>
         ) : isIOS ? (
           <div className="space-y-2.5">
-            <div className="text-xs font-semibold uppercase tracking-[0.05em] text-[var(--label-secondary)]">
+            <div className="text-xs font-semibold text-[var(--label-secondary)]">
               Cara Install di iPhone / iPad (Safari)
             </div>
             <ol className="space-y-2 text-xs text-[var(--label-primary)]">
               <li className="flex items-start gap-2.5 p-3 rounded-2xl liquid-glass-subtle">
-                <Share className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
+                <Share className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" strokeWidth={1.75} />
                 <span>
-                  <strong>1.</strong> Buka website ini di <strong>Safari</strong>, lalu tap tombol <strong>Share</strong> (ikon kotak panah ke atas).
+                  1. Buka situs ini di Safari, lalu ketuk tombol Share.
                 </span>
               </li>
               <li className="flex items-start gap-2.5 p-3 rounded-2xl liquid-glass-subtle">
-                <PlusSquare className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
+                <PlusSquare className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" strokeWidth={1.75} />
                 <span>
-                  <strong>2.</strong> Gulir ke bawah lalu pilih <strong>Add to Home Screen</strong> (Tambahkan ke Layar Utama).
+                  2. Gulir ke bawah lalu pilih Add to Home Screen (Tambahkan ke Layar Utama).
                 </span>
               </li>
               <li className="flex items-start gap-2.5 p-3 rounded-2xl liquid-glass-subtle">
-                <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" strokeWidth={1.75} />
+                <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden="true" strokeWidth={1.75} />
                 <span>
-                  <strong>3.</strong> Tap <strong>Add / Tambah</strong>. Ikon <strong>Ruma Diary Studio</strong> langsung muncul di Home Screen Anda!
+                  3. Ketuk Tambah agar ikon Ruma Diary Studio muncul di layar utama.
                 </span>
               </li>
             </ol>
           </div>
         ) : (
           <div className="space-y-2.5 text-xs text-[var(--label-secondary)] leading-relaxed">
-            <div className="p-3.5 rounded-2xl liquid-glass-subtle space-y-2">
+            <div className="p-3.5 rounded-2xl liquid-glass-subtle space-y-1.5">
               <div className="font-semibold text-[var(--label-primary)]">
-                Di Android (Chrome):
+                Di Android (Chrome)
               </div>
               <p>
-                Tap menu titik tiga (<strong>⋮</strong>) di pojok kanan atas Chrome → pilih <strong>Install app</strong> / <strong>Add to Home screen</strong>.
+                Ketuk menu titik tiga di pojok kanan atas Chrome, lalu pilih Install app atau Add to Home screen.
               </p>
             </div>
-            <div className="p-3.5 rounded-2xl liquid-glass-subtle space-y-2">
+            <div className="p-3.5 rounded-2xl liquid-glass-subtle space-y-1.5">
               <div className="font-semibold text-[var(--label-primary)]">
-                Di iPhone / iPad (Safari):
+                Di iPhone / iPad (Safari)
               </div>
               <p>
-                Tap ikon <strong>Share</strong> di bawah layar Safari → pilih <strong>Add to Home Screen</strong> → tap <strong>Add</strong>.
+                Ketuk ikon Share di bawah layar Safari, pilih Add to Home Screen, lalu ketuk Add.
               </p>
             </div>
-            <p className="text-[11px] text-[var(--label-tertiary)] px-1">
-              *Tip: Setelah Anda deploy ke HTTPS (misal Vercel), tombol install otomatis aktif di semua HP.
-            </p>
           </div>
         )}
       </div>

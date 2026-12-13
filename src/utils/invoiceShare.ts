@@ -8,6 +8,7 @@ import type {
   StudioProfile,
 } from '../types';
 import { formatDateID, formatIDR } from './format';
+import { formatProjectSpecLabel } from './projectSpecs';
 
 /**
  * Compact self-contained invoice payload encoded into public share links (/invoice/view?d=...)
@@ -212,7 +213,7 @@ export function buildPayloadFromProject(
             `Retainer Bulanan - Periode ${entry.periode}`,
             1,
             entry.nominal,
-            `${project.kategoriVideo} · Kuota ${project.retainer.kuotaVideoBulanan} Video/Bulan (${project.rasio} · ${project.resolusi})`,
+            `${project.kategoriVideo} · Kuota ${project.retainer.kuotaVideoBulanan} / Bulan (${formatProjectSpecLabel(project)})`,
           ],
         ],
       };
@@ -260,7 +261,7 @@ export function buildPayloadFromProject(
       pkg?.nama || project.namaPaketSnapshot || project.judulProyek,
       1,
       f.hargaDasar,
-      `${project.kategoriVideo} · ${project.rasio} (${project.resolusi}) · Kuota Revisi ${project.kuotaRevisi}x`,
+      `${project.kategoriVideo} · ${formatProjectSpecLabel(project)} · Kuota Revisi ${project.kuotaRevisi}x`,
     ],
     ...f.addons.map(
       (addon): [string, number, number, string?] => [

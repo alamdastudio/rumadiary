@@ -54,7 +54,7 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
     try {
       await navigator.clipboard.writeText(message);
       setCopiedMsg(true);
-      showToast('Draft pesan berhasil disalin! Siap ditempel bersama PDF.', 'success');
+      showToast('Draft pesan disalin.', 'success');
       setTimeout(() => setCopiedMsg(false), 2400);
     } catch {
       showToast('Gagal menyalin pesan.', 'error');
@@ -121,15 +121,15 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
         {/* Step 1: Download Real PDF File */}
         <div className="rounded-2xl bg-accent-soft border border-[var(--accent-ring)]/25 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
-            <div className="h-10 w-10 rounded-2xl bg-accent-solid text-white flex items-center justify-center shrink-0 shadow-sm">
-              <FileText className="w-5 h-5" strokeWidth={1.8} />
+            <div className="h-10 w-10 rounded-xl bg-accent-solid text-white flex items-center justify-center shrink-0 shadow-sm">
+              <FileText className="w-5 h-5" aria-hidden="true" strokeWidth={1.8} />
             </div>
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[var(--label-primary)] truncate">
                 {pdfFilename}
               </div>
               <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
-                Unduh file PDF invoice ini, lalu lampirkan bersama draft pesan di bawah saat mengirim ke klien.
+                Unduh file PDF ini untuk dilampirkan bersama pesan di bawah.
               </p>
             </div>
           </div>
@@ -137,12 +137,12 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
           <button
             type="button"
             onClick={handleDownloadPdf}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full liquid-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+            className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-primary text-xs font-semibold shrink-0"
           >
             {downloadedPdf ? (
-              <Check className="w-3.5 h-3.5" strokeWidth={2.3} />
+              <Check className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2.3} />
             ) : (
-              <Download className="w-3.5 h-3.5" strokeWidth={2} />
+              <Download className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
             )}
             <span>{downloadedPdf ? 'Unduh Ulang' : 'Unduh PDF'}</span>
           </button>
@@ -151,27 +151,31 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
         {/* Step 2: Editable Draft Copy Message */}
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <label className="text-xs font-semibold text-[var(--label-secondary)]">
-              Draft Copy Pesan (Bisa Diedit Sebelum Disalin)
+            <label
+              htmlFor="send-invoice-message"
+              className="text-xs font-semibold text-[var(--label-secondary)]"
+            >
+              Draft Pesan
             </label>
             <button
               type="button"
               onClick={handleCopyMessage}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
             >
               {copiedMsg ? (
-                <Check className="w-3.5 h-3.5" strokeWidth={2.2} />
+                <Check className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2.2} />
               ) : (
-                <Copy className="w-3.5 h-3.5" strokeWidth={1.9} />
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.9} />
               )}
               <span>{copiedMsg ? 'Tersalin' : 'Salin Teks'}</span>
             </button>
           </div>
           <textarea
+            id="send-invoice-message"
             rows={11}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full rounded-2xl liquid-input px-3.5 py-3 text-[15px] sm:text-[13px] leading-relaxed"
+            className="w-full rounded-xl liquid-input px-3.5 py-3 text-[15px] sm:text-[13px] leading-relaxed"
           />
         </div>
       </div>

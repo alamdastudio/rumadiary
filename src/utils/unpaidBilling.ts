@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { getProjectBillingOverview } from './finance';
 import { formatIDR, generateNextId, getTodayISO } from './format';
+import { formatProjectSpecLabel } from './projectSpecs';
 
 /**
  * Projects whose creative work is finished and ready to be billed automatically.
@@ -227,7 +228,7 @@ export function getUnpaidProjectsGroupedByClient(
           {
             id: `${project.id}-base`,
             deskripsi: `${project.judulProyek}`,
-            subdeskripsi: `${vendorPrefix}${project.id} · ${baseName} (${project.rasio} · ${project.resolusi})`,
+            subdeskripsi: `${vendorPrefix}${project.id} · ${baseName} (${formatProjectSpecLabel(project)})`,
             qty: 1,
             hargaSatuan: f.hargaDasar,
           },

@@ -30,7 +30,7 @@ export function PublicInvoicePage() {
 
   if (!payload) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center p-5">
+      <div className="relative min-h-[100dvh] flex items-center justify-center p-5">
         <LiquidBackdrop />
         <div className="max-w-md w-full liquid-glass-strong liquid-specular rounded-[30px] p-8 text-center">
           <div className="relative z-10 h-12 w-12 rounded-2xl liquid-glass-subtle text-[var(--label-secondary)] flex items-center justify-center mx-auto mb-4">
@@ -80,7 +80,7 @@ export function PublicInvoicePage() {
   };
 
   return (
-    <div className="relative min-h-screen py-5 sm:py-9 px-3.5 sm:px-6 text-[var(--label-primary)]">
+    <div className="relative min-h-[100dvh] py-5 sm:py-9 px-3.5 sm:px-6 text-[var(--label-primary)]">
       <LiquidBackdrop />
 
       <motion.div
