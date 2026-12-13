@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ruma Diary Studio | Photo, Video, dan Graphic Design</title>
+
+    <!-- PWA & Mobile App Meta Tags (iOS & Android Standalone) -->
+    <meta
+      name="description"
+      content="Ruma Diary Studio: Personal Studio dan Project Tracker untuk Photo, Video, dan Graphic Design."
+    />
+    <meta name="theme-color" content="#500410" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ruma Diary Studio" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('alamda_studio_clean_v2');
+          var mode = 'system';
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.settings && parsed.settings.theme) {
+              mode = parsed.settings.theme;
+            }
+          }
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (mode === 'dark' || (mode === 'system' && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[var(--bg-grouped)] text-[var(--label-primary)] antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent-emerald-text)]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

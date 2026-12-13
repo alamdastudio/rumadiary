@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#640818" />
+      <stop offset="52%" stop-color="#500410" />
+      <stop offset="100%" stop-color="#38020A" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <rect x="8" y="8" width="496" height="496" rx="110" fill="none" stroke="#FBEDD6" stroke-opacity="0.16" stroke-width="6" />
+  <rect width="512" height="256" rx="116" fill="url(#sheen)" />
+  <!-- Ruma Diary Studio Arch + Home + Studio Lens Monogram -->
+  <path
+    d="M 141 370 L 141 226 A 85 85 0 0 1 301.35 186.65 L 276.87 211.13 A 53 53 0 0 0 173 226 L 173 370 Z"
+    fill="#FBEDD6"
+  />
+  <path
+    fill-rule="evenodd"
+    d="M 308.5 202 L 370.5 253.5 L 370.5 370 L 226 370 L 226 284.5 Z M 308.5 246.5 L 255 300 L 255 337 L 338.5 337 L 338.5 271.5 Z"
+    fill="#FBEDD6"
+  />
+  <circle cx="300" cy="302.5" r="17" fill="#FBEDD6" />
+</svg>
