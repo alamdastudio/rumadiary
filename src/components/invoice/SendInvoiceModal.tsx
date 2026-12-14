@@ -74,24 +74,24 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
       onClose={onClose}
       variant="modal"
       maxWidthClass="max-w-xl"
-      title={`PDF & Draft Pesan · ${payload.n}`}
-      subtitle={`${payload.cn} · Total ${formatIDR(total)}`}
+      title={`Kirim ${payload.n}`}
+      subtitle={`${payload.cn} · ${formatIDR(total)}`}
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleOpenWhatsAppChat}
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent"
           >
             <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
-            <span>Buka Chat WA</span>
+            <span>WhatsApp</span>
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="min-h-[42px] inline-flex items-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold"
+              className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-xs font-semibold"
             >
               {downloadedPdf ? (
                 <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" strokeWidth={2.2} />
@@ -104,14 +104,14 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
             <button
               type="button"
               onClick={handleCopyMessage}
-              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
+              className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold"
             >
               {copiedMsg ? (
                 <Check className="w-4 h-4" aria-hidden="true" strokeWidth={2.3} />
               ) : (
                 <Copy className="w-4 h-4" aria-hidden="true" strokeWidth={2} />
               )}
-              <span>{copiedMsg ? 'Draft Tersalin' : 'Salin Draft Pesan'}</span>
+              <span>{copiedMsg ? 'Tersalin' : 'Salin Pesan'}</span>
             </button>
           </div>
         </div>
@@ -120,7 +120,7 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
       <div className="space-y-4">
         {/* Step 1: Download Real PDF File */}
         <div className="rounded-2xl bg-accent-soft border border-[var(--accent-ring)]/25 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-accent-solid text-white flex items-center justify-center shrink-0 shadow-sm">
               <FileText className="w-5 h-5" aria-hidden="true" strokeWidth={1.8} />
             </div>
@@ -128,23 +128,20 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
               <div className="text-[13px] font-semibold text-[var(--label-primary)] truncate">
                 {pdfFilename}
               </div>
-              <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
-                Unduh file PDF ini untuk dilampirkan bersama pesan di bawah.
-              </p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleDownloadPdf}
-            className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-primary text-xs font-semibold shrink-0"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-primary text-xs font-semibold shrink-0"
           >
             {downloadedPdf ? (
               <Check className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2.3} />
             ) : (
               <Download className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
             )}
-            <span>{downloadedPdf ? 'Unduh Ulang' : 'Unduh PDF'}</span>
+            <span>Unduh PDF</span>
           </button>
         </div>
 
@@ -155,7 +152,7 @@ export function SendInvoiceModal({ open, onClose, payload }: SendInvoiceModalPro
               htmlFor="send-invoice-message"
               className="text-xs font-semibold text-[var(--label-secondary)]"
             >
-              Draft Pesan
+              Pesan
             </label>
             <button
               type="button"

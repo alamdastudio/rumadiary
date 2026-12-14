@@ -822,11 +822,6 @@ export function generateInvoicePdfBytes(
     });
     rightY += 16.5;
   }
-  page.drawText(`Jatuh Tempo: ${formatDateID(payload.d)}`, rightX, rightY + 2, 10.5, {
-    align: 'right',
-    color: INK_SECONDARY,
-  });
-  rightY += 16;
   if (isPaid && payload.p) {
     page.drawText(`Dibayar pada ${formatDateID(payload.p)}`, rightX, rightY + 2, 10.5, {
       bold: true,
@@ -1060,7 +1055,7 @@ export function generateInvoicePdfBytes(
     color: brandRgb,
   });
   page.drawText(
-    `Sertakan nomor invoice ${payload.n} saat konfirmasi transfer.`,
+    `Cantumkan ${payload.n} saat konfirmasi transfer.`,
     bankTextX,
     bankY + 64,
     10.5,
@@ -1073,7 +1068,7 @@ export function generateInvoicePdfBytes(
   page.drawLine(MARGIN_X, closingDividerY, rightX, closingDividerY, 0.75);
 
   page.drawText(
-    `Terima kasih atas kepercayaan Anda bekerja sama bersama ${payload.sn}.`,
+    `Terima kasih telah bekerja sama dengan ${payload.sn}.`,
     PAGE_W / 2,
     closingDividerY + 20,
     10,

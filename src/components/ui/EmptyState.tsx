@@ -8,7 +8,7 @@ export function EmptyState({
 }: {
   icon: React.ReactNode;
   title: string;
-  description: string;
+  description?: string;
   action?: React.ReactNode;
 }) {
   return (
@@ -19,9 +19,11 @@ export function EmptyState({
       <h3 className="text-[15px] font-semibold text-[var(--label-primary)]">
         {title}
       </h3>
-      <p className="mt-1 text-[13px] text-[var(--label-secondary)] max-w-sm leading-relaxed">
-        {description}
-      </p>
+      {description && (
+        <p className="mt-1 text-[13px] text-[var(--label-secondary)] max-w-sm leading-relaxed">
+          {description}
+        </p>
+      )}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

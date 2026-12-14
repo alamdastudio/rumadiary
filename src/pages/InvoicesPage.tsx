@@ -29,7 +29,6 @@ import type { InvoiceRecord } from '../types';
 import {
   formatDateID,
   formatIDR,
-  getDaysUntilDeadline,
 } from '../utils/format';
 import {
   buildPayloadFromInvoiceRecord,
@@ -221,8 +220,6 @@ export function InvoicesPage() {
   const renderInvoiceCard = (inv: InvoiceRecord) => {
     const { total, diskon } = calculateInvoiceTotals(inv.items, inv.diskon);
     const isPaid = inv.status === 'Lunas';
-    const daysLeft = getDaysUntilDeadline(inv.jatuhTempo);
-    const isOverdue = !isPaid && daysLeft !== null && daysLeft < 0;
     const canDelete = isPaid || !inv.autoSynced;
     const clientQueue =
       !isPaid && inv.clientId ? inProgressByClientId.get(inv.clientId) : undefined;
@@ -273,25 +270,18 @@ export function InvoicesPage() {
                   className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                     isPaid
                       ? 'bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 border-emerald-500/25'
-                      : isOverdue
-                        ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25'
-                        : 'bg-amber-500/12 text-[#B45309] dark:text-amber-300 border-amber-500/25'
+                      : 'bg-amber-500/12 text-[#B45309] dark:text-amber-300 border-amber-500/25'
                   }`}
                 >
                   {isPaid
                     ? `Lunas${inv.tanggalLunas ? ` · ${formatDateID(inv.tanggalLunas)}` : ''}`
-                    : isOverdue
-                      ? `Lewat ${Math.abs(daysLeft!)} hari`
-                      : 'Belum Bayar'}
+                    : 'Belum Bayar'}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="sm:text-right shrink-0 flex sm:flex-col items-baseline sm:items-end justify-between gap-2 pt-1 sm:pt-0">
-            <div className="text-xs text-[var(--label-secondary)] tabular-nums">
-              Tempo: <strong className="text-[var(--label-primary)]">{formatDateID(inv.jatuhTempo)}</strong>
-            </div>
+          <div className="sm:text-right shrink-0 pt-1 sm:pt-0">
             <div
               className={`text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] tabular-nums leading-tight ${
                 isPaid
@@ -356,8 +346,7 @@ export function InvoicesPage() {
             <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--label-secondary)]">
               <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={2} />
               <span>
-                {clientQueue.projects.length} proyek sedang dikerjakan untuk{' '}
-                <strong className="text-[var(--label-primary)]">{inv.id}</strong>:
+                {clientQueue.projects.length} proyek sedang dikerjakan
               </span>
             </div>
             <div className="space-y-1.5">
@@ -374,7 +363,7 @@ export function InvoicesPage() {
                       {p.judulProyek}
                     </Link>
                     <span className="text-xs text-[var(--label-secondary)] tabular-nums">
-                      {p.id} · {p.status} · +{formatIDR(p.nominal)}
+                      {p.status} · +{formatIDR(p.nominal)}
                     </span>
                   </div>
                   <button
@@ -382,7 +371,7 @@ export function InvoicesPage() {
                     onClick={() => updateProjectStatus(p.id, 'Menunggu Pelunasan')}
                     className="min-h-[44px] sm:min-h-[38px] inline-flex items-center px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
                   >
-                    Selesai & Gabungkan
+                    Tandai Selesai
                   </button>
                 </div>
               ))}
@@ -408,7 +397,7 @@ export function InvoicesPage() {
               className="min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold"
             >
               <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" strokeWidth={1.85} />
-              <span>Draft Pesan</span>
+              <span>Pesan</span>
             </button>
 
             <button
@@ -418,7 +407,7 @@ export function InvoicesPage() {
               className="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 rounded-[10px] liquid-btn-glass text-xs font-medium text-[var(--label-secondary)]"
             >
               <Eye className="w-4 h-4 shrink-0" aria-hidden="true" strokeWidth={1.8} />
-              <span>Pratinjau Invoice</span>
+              <span>Pratinjau</span>
             </button>
           </div>
 
@@ -439,7 +428,7 @@ export function InvoicesPage() {
             <button
               type="button"
               onClick={() => openEdit(inv)}
-              title="Edit Catatan atau Jatuh Tempo"
+              title="Edit invoice"
               aria-label={`Edit invoice ${inv.id}`}
               className="h-11 w-11 sm:h-9 sm:w-9 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-secondary)]"
             >
@@ -450,7 +439,7 @@ export function InvoicesPage() {
               <button
                 type="button"
                 onClick={() => deleteInvoice(inv.id)}
-                title="Hapus Invoice"
+                title="Hapus invoice"
                 aria-label={`Hapus invoice ${inv.id}`}
                 className="h-11 w-11 sm:h-9 sm:w-9 rounded-[10px] liquid-btn-glass flex items-center justify-center text-[var(--label-tertiary)] hover:text-rose-600 dark:hover:text-rose-400"
               >
@@ -469,11 +458,8 @@ export function InvoicesPage() {
       <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] sm:text-[34px] font-bold tracking-[-0.028em] text-[var(--label-primary)] leading-tight">
-            Invoice & Tagihan
+            Invoice
           </h1>
-          <p className="text-xs sm:text-[13px] text-[var(--label-secondary)] mt-1 tabular-nums">
-            {stats.unpaidCount} belum bayar · {stats.paidCount} lunas
-          </p>
         </div>
 
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -501,10 +487,10 @@ export function InvoicesPage() {
           <SpatialCard3D accentSheen maxTilt={7} className="rounded-2xl p-5 flex flex-col justify-between h-full">
             <div className="spatial-pop-1 flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--label-secondary)]">
-                Total Belum Dibayar
+                Belum Dibayar
               </span>
               <span className="text-xs font-semibold text-[#B45309] dark:text-[#FBBF24] tabular-nums">
-                {stats.unpaidCount} klien siap ditagih
+                {stats.unpaidCount} invoice
               </span>
             </div>
             <div className="spatial-pop-2 mt-3 text-[28px] sm:text-[32px] font-bold tracking-[-0.03em] text-[var(--label-primary)] tabular-nums leading-none">
@@ -534,7 +520,7 @@ export function InvoicesPage() {
               {formatIDR(stats.paidAmount)}
             </div>
             <span className="spatial-pop-1 mt-2 text-xs text-[var(--label-tertiary)] tabular-nums">
-              {stats.paidCount} invoice terarsip
+              {stats.paidCount} invoice
             </span>
           </SpatialCard3D>
 
@@ -546,7 +532,7 @@ export function InvoicesPage() {
               {formatIDR(stats.inProgressAmount)}
             </div>
             <span className="spatial-pop-1 mt-2 text-xs text-[var(--label-tertiary)] tabular-nums">
-              {stats.inProgressProjectCount} proyek berjalan
+              {stats.inProgressProjectCount} proyek
             </span>
           </SpatialCard3D>
         </div>
@@ -576,7 +562,7 @@ export function InvoicesPage() {
             aria-label="Cari invoice berdasarkan klien atau proyek"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari klien, proyek, invoice..."
+            placeholder="Cari klien atau proyek"
             className="w-full min-h-[42px] rounded-[10px] liquid-input pl-9 pr-3.5 py-2 text-[16px] sm:text-[13px]"
           />
         </div>
@@ -587,23 +573,14 @@ export function InvoicesPage() {
         <section className="no-print space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[13px] font-semibold text-[var(--label-secondary)] tracking-tight">
-              Daftar Klien Belum Lunas ({unpaidInvoices.length})
+              Belum Lunas ({unpaidInvoices.length})
             </h2>
           </div>
 
           {unpaidInvoices.length === 0 ? (
             <EmptyState
               icon={<Receipt className="w-5 h-5" aria-hidden="true" strokeWidth={1.75} />}
-              title={
-                standaloneInProgressClients.length > 0
-                  ? 'Belum ada proyek selesai untuk ditagih'
-                  : 'Semua tagihan klien sudah bersih'
-              }
-              description={
-                standaloneInProgressClients.length > 0
-                  ? 'Proyek dengan status Menunggu Pelunasan atau Selesai akan tampil di daftar ini.'
-                  : 'Belum ada tagihan proyek yang menunggu pembayaran.'
-              }
+              title="Tidak ada tagihan"
             />
           ) : (
             <div className="space-y-3.5">{unpaidInvoices.map(renderInvoiceCard)}</div>
@@ -616,7 +593,7 @@ export function InvoicesPage() {
         <section className="no-print space-y-3 pt-1">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[13px] font-semibold text-[var(--label-secondary)] tracking-tight">
-              Menunggu Pengerjaan Selesai ({standaloneInProgressClients.length} Klien)
+              Sedang Dikerjakan ({standaloneInProgressClients.length})
             </h2>
           </div>
 
@@ -639,7 +616,7 @@ export function InvoicesPage() {
                         {queue.client.nama}
                       </div>
                       <div className="text-xs text-[var(--label-secondary)] tabular-nums">
-                        {queue.projects.length} proyek sedang dikerjakan
+                        {queue.projects.length} proyek
                       </div>
                     </div>
                   </div>
@@ -662,7 +639,7 @@ export function InvoicesPage() {
                           {p.judulProyek}
                         </Link>
                         <div className="text-xs text-[var(--label-secondary)] tabular-nums">
-                          {p.id} · {p.status} · {formatIDR(p.nominal)}
+                          {p.status} · {formatIDR(p.nominal)}
                         </div>
                       </div>
                       <button
@@ -670,7 +647,7 @@ export function InvoicesPage() {
                         onClick={() => updateProjectStatus(p.id, 'Menunggu Pelunasan')}
                         className="min-h-[44px] sm:min-h-[38px] inline-flex items-center px-3.5 rounded-[10px] liquid-btn-glass text-xs font-semibold text-accent shrink-0"
                       >
-                        Selesai & Tagih
+                        Tandai Selesai
                       </button>
                     </div>
                   ))}
@@ -686,7 +663,7 @@ export function InvoicesPage() {
         <section className="no-print space-y-3 pt-1">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-[13px] font-semibold text-[var(--label-secondary)] tracking-tight">
-              Riwayat Invoice Lunas ({paidInvoices.length})
+              Lunas ({paidInvoices.length})
             </h2>
           </div>
           <div className="space-y-3.5">{paidInvoices.map(renderInvoiceCard)}</div>
@@ -698,7 +675,6 @@ export function InvoicesPage() {
           <EmptyState
             icon={<AlertCircle className="w-5 h-5" aria-hidden="true" strokeWidth={1.75} />}
             title="Belum ada invoice lunas"
-            description="Invoice yang sudah lunas tercatat di sini."
           />
         </div>
       )}
@@ -726,25 +702,18 @@ export function InvoicesPage() {
         }}
       />
 
-      {/* Preview & Direct PDF Modal */}
+      {/* Preview Modal: paper-on-desk surface, actions in a thumb-reachable footer */}
       <SheetModal
         open={Boolean(previewPayload)}
         onClose={() => setPreviewInvoice(null)}
         variant="modal"
         maxWidthClass="max-w-4xl"
-        title={previewInvoice ? `Pratinjau ${previewInvoice.id}` : 'Pratinjau Invoice'}
-        subtitle="Tampilan Full A4 yang identik dengan dokumen PDF unduhan"
-        headerActions={
+        title={previewInvoice ? previewInvoice.id : 'Invoice'}
+        subtitle={previewInvoice?.klienNama}
+        bodyClassName="px-2 py-2.5 sm:px-6 sm:py-6 bg-[var(--surface-well)]"
+        footer={
           previewInvoice && (
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleDownloadPdf(previewInvoice)}
-                className="min-h-[44px] sm:min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-[10px] liquid-btn-primary text-xs font-semibold"
-              >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={2} />
-                <span className="hidden sm:inline">Unduh PDF</span>
-              </button>
+            <div className="grid grid-cols-[1fr_1fr_auto] sm:flex sm:justify-end items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -752,19 +721,27 @@ export function InvoicesPage() {
                   setPreviewInvoice(null);
                   openDraftModal(inv);
                 }}
-                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-[9px] liquid-btn-glass text-xs font-semibold"
+                className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-glass text-[13px] sm:text-xs font-semibold"
               >
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.8} />
-                <span className="hidden sm:inline">Draft Pesan</span>
+                <Copy className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" strokeWidth={1.8} />
+                <span>Pesan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDownloadPdf(previewInvoice)}
+                className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 rounded-[10px] liquid-btn-primary text-[13px] sm:text-xs font-semibold"
+              >
+                <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" strokeWidth={2} />
+                <span>Unduh PDF</span>
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                title="Cetak"
                 aria-label="Cetak invoice"
-                className="h-9 w-9 rounded-[9px] liquid-btn-glass flex items-center justify-center"
+                title="Cetak"
+                className="h-11 w-11 sm:h-10 sm:w-10 rounded-[10px] liquid-btn-glass flex items-center justify-center"
               >
-                <Printer className="w-3.5 h-3.5" aria-hidden="true" strokeWidth={1.8} />
+                <Printer className="w-4 h-4" aria-hidden="true" strokeWidth={1.8} />
               </button>
             </div>
           )

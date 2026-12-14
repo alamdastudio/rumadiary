@@ -1493,7 +1493,7 @@ export function ProjectDetailPage() {
                       className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full liquid-btn-glass text-xs font-semibold cursor-pointer"
                     >
                       <Receipt className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      <span>Pratinjau Invoice</span>
+                      <span>Lihat Invoice</span>
                     </button>
                     <Link
                       to={`/invoice/${project.id}`}
@@ -1644,9 +1644,10 @@ export function ProjectDetailPage() {
         open={invoiceOpen}
         onClose={() => setInvoiceOpen(false)}
         variant="modal"
-        maxWidthClass="max-w-3xl"
+        maxWidthClass="max-w-4xl"
         title={`Invoice ${project.id}`}
-        subtitle="Unduh file PDF atau salin draft pesan tagihan untuk klien."
+        subtitle={client?.nama}
+        bodyClassName="px-2 py-2.5 sm:px-6 sm:py-6 bg-[var(--surface-well)]"
         headerActions={
           <Link
             to={fullInvoiceUrl}

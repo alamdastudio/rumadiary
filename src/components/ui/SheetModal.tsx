@@ -12,6 +12,8 @@ interface SheetModalProps {
   zIndexClass?: string;
   headerActions?: React.ReactNode;
   footer?: React.ReactNode;
+  /** Overrides the default body padding/background (e.g. edge-to-edge document previews) */
+  bodyClassName?: string;
   children: React.ReactNode;
 }
 
@@ -24,6 +26,7 @@ export function SheetModal({
   zIndexClass = 'z-50',
   headerActions,
   footer,
+  bodyClassName = 'px-4 sm:px-6 py-4 sm:py-5 bg-[var(--surface-solid)]',
   children,
 }: SheetModalProps) {
   useEffect(() => {
@@ -60,13 +63,13 @@ export function SheetModal({
           />
 
           {/* Centered Spatial Apple Modal */}
-          <div className="fixed inset-0 z-10 flex items-center justify-center p-3 sm:p-5 pointer-events-none print:static print:block print:p-0">
+          <div className="fixed inset-0 z-10 flex items-center justify-center p-2 sm:p-5 pointer-events-none print:static print:block print:p-0">
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 6 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className={`pointer-events-auto w-full ${maxWidthClass} max-h-[90dvh] liquid-glass-strong rounded-[22px] flex flex-col overflow-hidden print:max-h-none print:max-w-none print:rounded-none print:shadow-none print:border-0 print:bg-white print:overflow-visible`}
+              className={`pointer-events-auto w-full ${maxWidthClass} max-h-[92dvh] liquid-glass-strong rounded-[18px] sm:rounded-[22px] flex flex-col overflow-hidden print:max-h-none print:max-w-none print:rounded-none print:shadow-none print:border-0 print:bg-white print:overflow-visible`}
             >
               <div className="no-print shrink-0 flex items-start justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-[var(--surface-solid)] border-b border-[var(--border-hairline)]">
                 <div className="min-w-0 flex-1">
@@ -92,7 +95,7 @@ export function SheetModal({
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 bg-[var(--surface-solid)] print:overflow-visible print:p-0">
+              <div className={`flex-1 overflow-y-auto overscroll-contain ${bodyClassName} print:overflow-visible print:p-0 print:bg-white`}>
                 {children}
               </div>
 

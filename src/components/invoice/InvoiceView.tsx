@@ -59,20 +59,20 @@ export function InvoiceView({
           <button
             type="button"
             onClick={handleCopyDraft}
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
           >
             {copiedDraft ? (
               <Check className="w-3.5 h-3.5 text-emerald-600" strokeWidth={2.2} />
             ) : (
               <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
             )}
-            <span>{copiedDraft ? 'Draft Tersalin' : 'Salin Draft Pesan'}</span>
+            <span>{copiedDraft ? 'Tersalin' : 'Salin Pesan'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => void downloadInvoicePdf(sharePayload, settings.accentColor)}
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] liquid-btn-primary text-[13px] font-semibold cursor-pointer"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] liquid-btn-primary text-[13px] font-semibold cursor-pointer"
           >
             <Download className="w-4 h-4" strokeWidth={1.9} />
             <span>Unduh PDF</span>
@@ -81,7 +81,7 @@ export function InvoiceView({
           <button
             type="button"
             onClick={() => window.print()}
-            className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] liquid-btn-glass text-xs font-semibold cursor-pointer"
           >
             <Printer className="w-4 h-4" strokeWidth={1.75} />
             <span>Cetak</span>

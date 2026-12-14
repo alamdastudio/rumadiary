@@ -7,7 +7,7 @@ import type {
   Project,
   StudioProfile,
 } from '../types';
-import { formatDateID, formatIDR } from './format';
+import { formatIDR } from './format';
 import { formatProjectSpecLabel } from './projectSpecs';
 
 /**
@@ -406,42 +406,32 @@ export function buildWhatsAppBillingMessage(
     )
     .join('\n');
 
-  const dueText = formatDateID(payload.d, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-
   if (payload.s === 1) {
     return [
       `Halo *${payload.cn}*,`,
       '',
-      `Terima kasih! Pembayaran invoice berikut dari *${payload.sn}* telah kami terima (*LUNAS*). Terlampir salinan Invoice PDF sebagai bukti pembayaran:`,
+      `Pembayaran untuk invoice *${payload.n}* sudah kami terima. Terlampir invoice PDF sebagai bukti lunas.`,
       '',
-      `*No. Invoice:* ${payload.n}`,
       `*Layanan:* ${payload.t}`,
       `*Total Dibayar:* *${formatIDR(total)}*`,
       '',
-      `Terima kasih telah bekerja sama bersama ${payload.sn}!`,
+      'Terima kasih.',
     ].join('\n');
   }
 
   return [
     `Halo *${payload.cn}*,`,
     '',
-    `Berikut kami lampirkan dokumen *Invoice (PDF)* dari *${payload.sn}* (${payload.st}):`,
+    `Berikut invoice *${payload.n}* dari *${payload.sn}*.`,
     '',
-    `*No. Invoice:* ${payload.n}`,
     `*Perihal:* ${payload.t}`,
-    `*Rincian:*`,
     itemLines,
     ...(diskon > 0 ? [`*Diskon:* -${formatIDR(diskon)}`] : []),
-    `*Total Tagihan:* *${formatIDR(total)}*`,
-    `*Jatuh Tempo:* ${dueText}`,
+    `*Total:* *${formatIDR(total)}*`,
     '',
-    `*Pembayaran dapat ditransfer ke:*`,
+    `*Transfer ke:*`,
     payload.sr,
     '',
-    `Mohon konfirmasi bukti transfer jika pembayaran sudah dilakukan dengan menyertakan nomor invoice *${payload.n}*. Terima kasih banyak atas kepercayaannya!`,
+    `Mohon kirim bukti transfer dengan mencantumkan *${payload.n}*. Terima kasih.`,
   ].join('\n');
 }
