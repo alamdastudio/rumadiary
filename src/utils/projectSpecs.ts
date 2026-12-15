@@ -73,7 +73,7 @@ export const SERVICE_DISCIPLINES: DisciplineConfig[] = [
     briefPlaceholder:
       'Tone warna, retouch kulit/pencahayaan, jumlah foto target, atau preset referensi...',
     mediaLabel: 'Orientasi / Format Foto',
-    mediaPresets: ['Mix Portrait & Landscape', 'Portrait 4:5', 'Landscape 3:2', 'Square 1:1'],
+    mediaPresets: ['Mix Portrait & Landscape', 'Portrait 4:5', 'Landscape 9:16', 'Square 1:1', 'Custom'],
     outputLabel: 'Format File Foto',
     outputPresets: ['JPG Full-Res HD', 'JPG + RAW', 'Web + HD'],
     quotaUnitLabel: 'Batch Foto',

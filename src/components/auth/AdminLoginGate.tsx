@@ -234,7 +234,7 @@ export function AdminLoginGate({ children }: AdminLoginGateProps) {
                   {settings.studio.namaStudio}
                 </h1>
                 <p className="text-[13px] text-[var(--label-secondary)] leading-relaxed max-w-[300px] mx-auto">
-                  Masuk dengan akun Administrator untuk membuka ruang kerja.
+                  Login Administrator
                 </p>
               </div>
             </div>

@@ -164,21 +164,16 @@ export function DashboardPage() {
             </p>
 
             {/* Desktop-only live status summary */}
-            <p className="hidden lg:block text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed">
+            <p className="hidden lg:block text-[15px] text-[var(--label-secondary)] max-w-xl leading-relaxed tabular-nums">
               {stats.totalCount === 0 ? (
-                <>
-                  Ruang kerja <strong>{settings.studio.namaStudio}</strong> siap dipakai. Tambahkan proyek pertama untuk mulai mencatat progres dan tagihan.
-                </>
+                'Belum ada proyek.'
               ) : (
                 <>
-                  Ada <strong className="text-[var(--label-primary)] tabular-nums">{stats.activeCount} proyek aktif</strong>
-                  {stats.unpaidInvoicesCount > 0 ? (
+                  <strong className="text-[var(--label-primary)]">{stats.activeCount} proyek aktif</strong>
+                  {stats.unpaidInvoicesCount > 0 && (
                     <>
-                      {' '}dan <strong className="text-[var(--label-primary)] tabular-nums">{stats.unpaidInvoicesCount} invoice klien</strong> yang menunggu pembayaran.
-                    </>
-                  ) : (
-                    <>
-                      {' '}dengan seluruh tagihan proyek selesai dalam status bersih.
+                      {' · '}
+                      <strong className="text-[var(--label-primary)]">{stats.unpaidInvoicesCount} invoice belum bayar</strong>
                     </>
                   )}
                 </>
@@ -329,12 +324,7 @@ export function DashboardPage() {
               title={
                 stats.totalCount === 0
                   ? 'Belum ada proyek'
-                  : 'Semua proyek telah selesai'
-              }
-              description={
-                stats.totalCount === 0
-                  ? 'Tambahkan proyek foto, video, atau graphic design pertama Anda untuk mulai melacak progres dan pembayaran.'
-                  : 'Tidak ada antrean proyek aktif saat ini. Klik Tambah Proyek kapan saja ada pengerjaan baru.'
+                  : 'Semua proyek selesai'
               }
               action={
                 <button

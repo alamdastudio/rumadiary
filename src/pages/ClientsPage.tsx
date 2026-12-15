@@ -544,7 +544,6 @@ export function ClientsPage() {
         variant="modal"
         maxWidthClass="max-w-lg"
         title={editingClient ? `Edit ${editingClient.nama}` : 'Tambah Klien Baru'}
-        subtitle="Simpan kontak klien personal, brand, kreator, travel, atau perusahaan."
         footer={
           <div className="flex justify-end gap-2">
             <button
@@ -579,7 +578,7 @@ export function ClientsPage() {
                   Foto Profil Klien
                 </div>
                 <p className="text-xs text-[var(--label-secondary)] mt-0.5 leading-relaxed">
-                  Pilih JPG, PNG, atau WebP lalu geser & zoom untuk crop sebelum diterapkan.
+                  JPG, PNG, atau WebP.
                 </p>
               </div>
             </div>

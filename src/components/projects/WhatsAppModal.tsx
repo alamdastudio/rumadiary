@@ -104,14 +104,14 @@ export function WhatsAppModal({
       subtitle={
         client
           ? `${client.nama} · ${formatWhatsAppDisplay(client.whatsapp)}`
-          : 'Pilih template pesan siap kirim'
+          : undefined
       }
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full liquid-btn-glass text-[13px] font-medium cursor-pointer"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[10px] liquid-btn-glass text-[13px] font-medium cursor-pointer"
           >
             {copied ? (
               <Check
@@ -128,14 +128,14 @@ export function WhatsAppModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-full liquid-btn-glass text-[13px] font-medium cursor-pointer"
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2.5 rounded-[10px] liquid-btn-glass text-[13px] font-medium cursor-pointer"
             >
               Tutup
             </button>
             <button
               type="button"
               onClick={handleSend}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full liquid-btn-primary text-[13px] font-semibold cursor-pointer"
+              className="min-h-[44px] sm:min-h-[40px] inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] liquid-btn-primary text-[13px] font-semibold cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
               <span>Kirim ke WhatsApp</span>

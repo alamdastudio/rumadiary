@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruma-diary-studio-v9';
+const CACHE_NAME = 'ruma-diary-studio-v10';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

@@ -342,10 +342,7 @@ export function SettingsPage() {
     >
       {/* Header */}
       <div>
-        <p className="text-[13px] font-medium text-[var(--label-secondary)]">
-          Konfigurasi studio, tema warna, pricelist, keamanan admin, template pesan & backup
-        </p>
-        <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight mt-0.5">
+        <h1 className="text-[28px] sm:text-[36px] font-semibold tracking-tight text-[var(--label-primary)] leading-tight">
           Pengaturan
         </h1>
       </div>
@@ -386,17 +383,11 @@ export function SettingsPage() {
       {/* TAB 1: Profil Studio & Tema */}
       {activeTab === 'studio' && (
         <div className="space-y-6">
-          <InsetGroup
-            title="Tampilan & Warna Tema"
-            footer="Pengaturan tampilan langsung diterapkan ke ruang kerja."
-          >
+          <InsetGroup title="Tampilan & Warna Tema">
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="text-[14px] font-semibold text-[var(--label-primary)]">
                   Mode Tema
-                </div>
-                <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pilih tampilan Terang, Gelap, atau mengikuti Sistem.
                 </div>
               </div>
               <SegmentedControl<ThemeMode>
@@ -429,9 +420,6 @@ export function SettingsPage() {
                 <div className="text-[14px] font-semibold text-[var(--label-primary)]">
                   Warna Tema
                 </div>
-                <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pilih warna preset atau masukkan kode Hex kustom.
-                </div>
               </div>
               <ThemeColorPicker
                 value={settings.accentColor || DEFAULT_ACCENT_COLOR}
@@ -445,7 +433,7 @@ export function SettingsPage() {
                   Gaya Kursor (Desktop)
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Aktif di desktop; nonaktif pada layar sentuh dan mode kurangi gerak.
+                  Khusus desktop.
                 </div>
               </div>
 
@@ -557,7 +545,7 @@ export function SettingsPage() {
                   Aplikasi Mobile (iOS & Android)
                 </div>
                 <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                  Pasang Ruma Diary Studio ke Home Screen HP agar terbuka layar penuh seperti aplikasi native.
+                  Pasang ke layar utama HP.
                 </div>
               </div>
               <button
@@ -572,10 +560,7 @@ export function SettingsPage() {
           </InsetGroup>
 
           <form onSubmit={handleSaveStudio} className="space-y-5">
-            <InsetGroup
-              title="Identitas Studio"
-              footer="Identitas studio digunakan pada invoice, pesan WhatsApp, dan halaman tracking klien."
-            >
+            <InsetGroup title="Identitas Studio">
               <div className="relative z-10 p-4 sm:p-5 space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-[var(--label-secondary)] mb-1.5">
@@ -787,7 +772,7 @@ export function SettingsPage() {
         <div className="space-y-6">
           <InsetGroup
             title="Status Akses Administrator"
-            footer="Halaman tracking klien (/track/...) dan tautan invoice publik (/invoice/view) tetap dapat dibuka klien tanpa login."
+            footer="Tautan tracking dan invoice klien tetap bisa dibuka tanpa login."
           >
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
@@ -818,10 +803,7 @@ export function SettingsPage() {
           </InsetGroup>
 
           <form onSubmit={handleUpdateAdminAuth}>
-            <InsetGroup
-              title="Ubah Username & Kata Sandi Administrator"
-              footer="Mengubah username atau kata sandi tidak memengaruhi data klien, proyek, maupun invoice yang sudah tersimpan."
-            >
+            <InsetGroup title="Ubah Username & Kata Sandi Administrator">
               <div className="relative z-10 p-4 sm:p-5 space-y-4">
                 <div>
                   <label
@@ -1001,10 +983,7 @@ export function SettingsPage() {
       {/* TAB 4: Manajemen Data & Sinkronisasi Desktop <-> Mobile */}
       {activeTab === 'data' && (
         <div className="space-y-6">
-          <InsetGroup
-            title="Sinkronisasi Desktop & Mobile"
-            footer="Sinkronkan data antar perangkat lewat Cloud Sync atau Kode Transfer."
-          >
+          <InsetGroup title="Sinkronisasi Desktop & Mobile">
             {/* Live Cloud Status Row */}
             <div className="relative z-10 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
@@ -1085,7 +1064,7 @@ export function SettingsPage() {
                     Kode Transfer Antar Perangkat
                   </div>
                   <div className="text-xs text-[var(--label-secondary)] mt-0.5">
-                    Salin kode dari perangkat ini, lalu tempel di perangkat tujuan untuk menyalin data studio.
+                    Salin kode untuk memindahkan data antar perangkat.
                   </div>
                 </div>
                 <button

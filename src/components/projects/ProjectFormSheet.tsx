@@ -154,7 +154,7 @@ export function ProjectFormSheet({
       setResolusi(initialProject.resolusi);
       const savedMedia = initialProject.formatMedia?.trim() || defaults.formatMedia;
       if (
-        inferredDiscipline === 'design' &&
+        (inferredDiscipline === 'design' || inferredDiscipline === 'photo') &&
         savedMedia &&
         !discCfg.mediaPresets.includes(savedMedia)
       ) {
@@ -356,6 +356,7 @@ export function ProjectFormSheet({
         if (inferred === 'photo') {
           const defaults = getDefaultMediaSpec('photo');
           setFormatMedia(defaults.formatMedia);
+          setCustomFormatMedia('');
           setFormatOutput(defaults.formatOutput);
         }
       }
@@ -676,11 +677,7 @@ export function ProjectFormSheet({
       variant="modal"
       maxWidthClass="max-w-2xl"
       title={isEditing ? `Edit ${initialProject?.id}` : 'Tambah Proyek Baru'}
-      subtitle={
-        isEditing
-          ? 'Perbarui detail proyek, kategori layanan, dan skema tagihan.'
-          : 'Catat proyek Photo, Video, atau Graphic Design dengan skema billing fleksibel.'
-      }
+      subtitle={isEditing ? initialProject?.judulProyek : undefined}
       footer={
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -850,7 +847,7 @@ export function ProjectFormSheet({
                 vendorSuggestions.studioWide.length > 0) && (
                 <div className="space-y-1.5">
                   <div className="text-xs text-[var(--label-tertiary)]">
-                    Pilih cepat dari riwayat travel / vendor:
+                    Riwayat:
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {vendorSuggestions.clientSpecific.map((v) => {
@@ -1073,7 +1070,11 @@ export function ProjectFormSheet({
                       aria-label="Ukuran atau format media custom"
                       value={customFormatMedia}
                       onChange={(e) => setCustomFormatMedia(e.target.value)}
-                      placeholder="cth. A3 Poster, Banner 3x1m, Slide 16:9..."
+                      placeholder={
+                        jenisLayanan === 'photo'
+                          ? 'cth. 4:3, 16:9, 2:3, Panorama...'
+                          : 'cth. A3 Poster, Banner 3x1m, Slide 16:9...'
+                      }
                       className={`${inputClass} mt-2`}
                     />
                   )}
@@ -1578,11 +1579,6 @@ export function ProjectFormSheet({
                     </span>
                   </label>
                 )}
-
-                <div className="rounded-2xl liquid-glass-subtle px-4 py-3 text-xs text-[var(--label-secondary)] leading-relaxed">
-                  Riwayat tagihan bulanan, tombol <strong>+1 Video Selesai</strong>, dan
-                  pencatatan bulan baru dapat dikelola langsung di halaman Detail Proyek.
-                </div>
               </div>
             )}
 

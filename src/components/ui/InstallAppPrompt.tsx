@@ -85,7 +85,6 @@ export function InstallAppModal({
       variant="modal"
       maxWidthClass="max-w-md"
       title="Install Ruma Diary Studio"
-      subtitle="Buka layar penuh seperti aplikasi native di HP Anda."
       footer={
         <div className="flex justify-end gap-2">
           <button

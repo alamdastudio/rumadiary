@@ -204,7 +204,6 @@ export function AvatarCropModal({
       maxWidthClass="max-w-md"
       zIndexClass="z-[60]"
       title="Sesuaikan Foto Profil"
-      subtitle="Geser foto untuk memposisikan wajah atau logo, lalu atur zoom sesuai keinginan."
       footer={
         <div className="flex items-center justify-between gap-2">
           {onPickAnother ? (
@@ -297,7 +296,7 @@ export function AvatarCropModal({
             </div>
 
             <p className="mt-2 text-xs text-[var(--label-tertiary)] text-center">
-              Geser gambar di dalam lingkaran atau cubit untuk memperbesar.
+              Geser untuk atur posisi.
             </p>
           </div>
 
